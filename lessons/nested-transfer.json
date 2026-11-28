@@ -1,0 +1,201 @@
+{
+  "id": "nested-transfer",
+  "title": "Draft marks",
+  "source": "marks = [[6], [8]]\ndraft = marks.copy()\ndraft[0] = [9, 10]\nprint(len(marks[0]))",
+  "prompts": {
+    "en": "What number prints? Explain what replacing the first row of draft does to marks.",
+    "hinglish": "Kaunsa number print hoga? Draft ki pehli row replace karne se marks par kya asar padega?"
+  },
+  "checkpoints": [
+    {
+      "line": 3,
+      "variable": "marks",
+      "expected": [
+        [
+          6
+        ],
+        [
+          8
+        ]
+      ]
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "row-replacement-mutations",
+      "reason": "Replacing an entry in the copied outer list changes the original outer list."
+    }
+  ],
+  "output": "1",
+  "trace": [
+    {
+      "line": 1,
+      "source": "marks = [[6], [8]]",
+      "variables": {
+        "marks": "list1"
+      },
+      "objects": {
+        "list1": [
+          [
+            6
+          ],
+          [
+            8
+          ]
+        ],
+        "list2": [
+          6
+        ],
+        "list3": [
+          8
+        ]
+      },
+      "output": "",
+      "edges": {
+        "list1": {
+          "0": "list2",
+          "1": "list3"
+        }
+      }
+    },
+    {
+      "line": 2,
+      "source": "draft = marks.copy()",
+      "variables": {
+        "marks": "list1",
+        "draft": "list4"
+      },
+      "objects": {
+        "list1": [
+          [
+            6
+          ],
+          [
+            8
+          ]
+        ],
+        "list2": [
+          6
+        ],
+        "list3": [
+          8
+        ],
+        "list4": [
+          [
+            6
+          ],
+          [
+            8
+          ]
+        ]
+      },
+      "output": "",
+      "edges": {
+        "list1": {
+          "0": "list2",
+          "1": "list3"
+        },
+        "list4": {
+          "0": "list2",
+          "1": "list3"
+        }
+      }
+    },
+    {
+      "line": 3,
+      "source": "draft[0] = [9, 10]",
+      "variables": {
+        "marks": "list1",
+        "draft": "list4"
+      },
+      "objects": {
+        "list1": [
+          [
+            6
+          ],
+          [
+            8
+          ]
+        ],
+        "list2": [
+          6
+        ],
+        "list3": [
+          8
+        ],
+        "list4": [
+          [
+            9,
+            10
+          ],
+          [
+            8
+          ]
+        ],
+        "list5": [
+          9,
+          10
+        ]
+      },
+      "output": "",
+      "edges": {
+        "list1": {
+          "0": "list2",
+          "1": "list3"
+        },
+        "list4": {
+          "0": "list5",
+          "1": "list3"
+        }
+      }
+    },
+    {
+      "line": 4,
+      "source": "print(len(marks[0]))",
+      "variables": {
+        "marks": "list1",
+        "draft": "list4"
+      },
+      "objects": {
+        "list1": [
+          [
+            6
+          ],
+          [
+            8
+          ]
+        ],
+        "list2": [
+          6
+        ],
+        "list3": [
+          8
+        ],
+        "list4": [
+          [
+            9,
+            10
+          ],
+          [
+            8
+          ]
+        ],
+        "list5": [
+          9,
+          10
+        ]
+      },
+      "output": "1",
+      "edges": {
+        "list1": {
+          "0": "list2",
+          "1": "list3"
+        },
+        "list4": {
+          "0": "list5",
+          "1": "list3"
+        }
+      }
+    }
+  ]
+}

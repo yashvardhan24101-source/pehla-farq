@@ -1,0 +1,112 @@
+{
+  "id": "loops-transfer",
+  "title": "Voltage total",
+  "source": "for reading in [4, 7]:\n    total = 0\n    total += reading\nprint(total)",
+  "prompts": {
+    "en": "What number prints? Explain what happens to total at the start of the second pass.",
+    "hinglish": "Kaunsa number print hoga? Doosri baar loop shuru hote hi total ka kya hoga?"
+  },
+  "checkpoints": [
+    {
+      "line": 4,
+      "variable": "total",
+      "expected": 7
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "sum-survives-reset",
+      "reason": "The second pass adds to the total from the first pass."
+    }
+  ],
+  "output": "7",
+  "trace": [
+    {
+      "line": 1,
+      "source": "for reading in [4, 7]:",
+      "variables": {},
+      "objects": {},
+      "output": "",
+      "scalars": {
+        "reading": 4
+      }
+    },
+    {
+      "line": 2,
+      "source": "    total = 0",
+      "variables": {},
+      "objects": {},
+      "output": "",
+      "scalars": {
+        "reading": 4,
+        "total": 0
+      }
+    },
+    {
+      "line": 3,
+      "source": "    total += reading",
+      "variables": {},
+      "objects": {},
+      "output": "",
+      "scalars": {
+        "reading": 4,
+        "total": 4
+      }
+    },
+    {
+      "line": 1,
+      "source": "for reading in [4, 7]:",
+      "variables": {},
+      "objects": {},
+      "output": "",
+      "scalars": {
+        "reading": 7,
+        "total": 4
+      }
+    },
+    {
+      "line": 2,
+      "source": "    total = 0",
+      "variables": {},
+      "objects": {},
+      "output": "",
+      "scalars": {
+        "reading": 7,
+        "total": 0
+      }
+    },
+    {
+      "line": 3,
+      "source": "    total += reading",
+      "variables": {},
+      "objects": {},
+      "output": "",
+      "scalars": {
+        "reading": 7,
+        "total": 7
+      }
+    },
+    {
+      "line": 1,
+      "source": "for reading in [4, 7]:",
+      "variables": {},
+      "objects": {},
+      "output": "",
+      "scalars": {
+        "reading": 7,
+        "total": 7
+      }
+    },
+    {
+      "line": 4,
+      "source": "print(total)",
+      "variables": {},
+      "objects": {},
+      "output": "7",
+      "scalars": {
+        "reading": 7,
+        "total": 7
+      }
+    }
+  ]
+}

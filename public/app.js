@@ -7,18 +7,29 @@ let busy = false;
 let recognition;
 let recording = false;
 let recordingGeneration = 0;
+let pauseTimer;
 let step = 0;
 let lastTrace;
 let readAloud = false;
 let pendingTurn;
 const storageKey = 'pehla-farq-session-v1';
+let catalog = [];
+let selectedLesson = 'alias';
+let vivaMode = false;
+let vivaDeadline;
+let vivaInterval;
+let savedStatus = 'Progress saved';
+const journalKey = 'pehla-farq-journal-v1';
+let journal = [];
+try {journal = JSON.parse(localStorage.getItem(journalKey) || '[]');} catch {}
+if (!Array.isArray(journal)) journal = [];
 
 function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 }
 
 function highlight(source) {
-  return escapeHTML(source).replace(/\b(def|return|print|len)\b/g, '<span class="keyword">$1</span>')
+  return escapeHTML(source).replace(/\b(def|return|print|len|for|in|range|import|from)\b/g, '<span class="keyword">$1</span>')
     .replace(/\b(\d+)\b/g, '<span class="num">$1</span>')
     .replace(/\b(append|copy)\b/g, '<span class="fn">$1</span>');
 }
@@ -32,7 +43,16 @@ function localize(text) {
     .replace('Say the two printed values in order: scores first, then working.', 'Dono printed values order mein batao. Pehle scores, phir working.')
     .replace('Tell me your corrected values and reason.', 'Apne sahi values aur reason batao.')
     .replace('Your explanation matches Python.', 'Tumhara explanation Python se match karta hai.')
-    .replace('Let’s check your prediction.', 'Chalo apna prediction check karte hain.');
+    .replace('Let’s check your prediction.', 'Chalo apna prediction check karte hain.')
+    .replace('How many readings are in samples when the loop finishes? Tell me why.', 'Loop khatam hone par samples mein kitni readings hongi, aur kyun?')
+    .replace('How many benches are in visits at the end, and why?', 'Aakhir mein visits mein kitne benches honge, aur kyun?')
+    .replace('After the append, how many values are in readings[0], and why?', 'Append ke baad readings[0] mein kitne values honge, aur kyun?')
+    .replace('Does samples start fresh on each iteration or carry the earlier readings?', 'Kya samples har iteration mein fresh banta hai, ya purani readings carry karta hai?')
+    .replace('Does this range include its stop value or stop before it?', 'Kya range mein stop value bhi aati hai, ya range usse pehle rukta hai?')
+    .replace('Does the backup share its inner rows, or did each row get copied?', 'Kya backup inner rows share karta hai, ya har row ki alag copy banti hai?')
+    .replace('What final total does this fresh loop print, and why?', 'Is naye loop ka final total kya print hoga, aur kyun?')
+    .replace('How many values does this stepped range produce, and why?', 'Step wale is range mein kitne values aayenge, aur kyun?')
+    .replace('After the row replacement, how many values remain in the original first row, and why?', 'Row replace karne ke baad original first row mein kitne values rahenge, aur kyun?');
 }
 
 function voiceStatus(text, error = false) {
@@ -77,15 +97,23 @@ function setBusy(value) {
   $('#mic').disabled = value;
   $('#restart').disabled = value;
   $('#quick-actions').querySelectorAll('button').forEach(button => button.disabled = value);
-  $('#save-status').textContent = value ? 'Saving your turn…' : 'Progress saved';
+  $('#lesson-grid').querySelectorAll('button').forEach(button => button.disabled = value);
+  $('#surprise').disabled = value;
+  $('#save-status').textContent = value ? 'Saving your turn…' : savedStatus;
 }
 
 function codeView() {
-  const frame = session.trace?.frames?.[step];
+  const activeFrames = session.trace?.comparison || session.trace?.frames;
+  const frame = activeFrames?.[Math.min(step,activeFrames.length-1)];
   const currentLine = frame?.line;
-  $('#code').innerHTML = session.code.map((source, index) => `<div class="code-line ${index+1 === currentLine ? 'active' : ''}"><span class="line-number">${index+1}</span><span class="code-text">${highlight(source)}</span></div>`).join('');
+  const original = session.trace?.source;
+  const oldLines = Array.isArray(original) ? original : typeof original === 'string' ? original.split('\n') : [];
+  $('#code').innerHTML = session.code.map((source, index) => `<div class="code-line ${index+1 === currentLine ? 'active' : ''} ${session.trace?.comparison && oldLines[index] !== source ? 'changed' : ''}"><span class="line-number">${index+1}</span><span class="code-text">${highlight(source)}</span></div>`).join('');
+  $('#change-note').hidden = !session.trace?.comparison;
+  if (session.trace?.comparison) $('#change-note').textContent = `Your spoken change → ${session.intervention || 'Make it a copy'}. Highlighted lines show the edited program.`;
   $('#line-label').textContent = `${session.code.length} lines`;
-  $('#file-name').textContent = /transfer|complete/.test(session.stage) ? 'fresh_example.py' : session.stage === 'compare' ? 'cart_backup_copy.py' : 'cart_backup.py';
+  const prefix = session.lessonId || 'alias';
+  $('#file-name').textContent = `${prefix}${/transfer|complete/.test(session.stage) ? '_fresh' : session.stage === 'compare' ? '_experiment' : ''}.py`;
 }
 
 function objectDiagram(frame) {
@@ -93,9 +121,13 @@ function objectDiagram(frame) {
   const references = frame.names || frame.variables || {};
   return Object.entries(frame.objects || {}).map(([id, items]) => {
     const names = Object.entries(references).filter(([, value]) => value === id).map(([name]) => name);
-    if (!names.length) return '';
-    return `<div class="object-group"><div class="refs">${names.map(name => `<span class="ref">${escapeHTML(name)}</span>`).join('')}</div><div class="list-box"><div class="object-id">${escapeHTML(id.replace('list','list '))}</div><div class="cells">${items.map(item => `<span class="cell">${escapeHTML(item)}</span>`).join('') || '<span class="cell">empty</span>'}</div></div></div>`;
-  }).join('');
+    const innerReferences = frame.edges?.[id] || frame.objectRefs?.[id];
+    const cells = items.map((item,index) => {
+      const ref = item?.$ref || innerReferences?.[index];
+      return `<span class="cell">${ref ? `<span class="inner-ref">↳ ${escapeHTML(typeof ref === 'object' ? ref.$ref : ref)}</span>` : escapeHTML(Array.isArray(item) ? JSON.stringify(item) : item)}</span>`;
+    }).join('');
+    return `<div class="object-group"><div class="refs">${names.map(name => `<span class="ref">${escapeHTML(name)}</span>`).join('')}</div><div class="list-box"><div class="object-id">${escapeHTML(id.replace('list','list '))}</div><div class="cells">${cells || '<span class="cell">empty</span>'}</div></div></div>`;
+  }).join('') + Object.entries({...Object.fromEntries(Object.entries(references).filter(([,value]) => !(value in (frame.objects || {})))),...(frame.scalars || {})}).map(([name,value])=>`<div class="scalar"><span>${escapeHTML(name)}</span><strong>${escapeHTML(value)}</strong></div>`).join('');
 }
 
 function renderTrace() {
@@ -104,35 +136,43 @@ function renderTrace() {
   $('#before-replay').hidden = Boolean(trace);
   if (!trace) return;
   const frames = trace.frames;
-  step = Math.min(step, frames.length - 1);
-  const frame = frames[step];
-  $('#step-label').textContent = `After line ${frame.line} · ${step+1}/${frames.length}`;
-  $('#trace-slider').max = frames.length - 1;
+  const frameCount = Math.max(frames.length,trace.comparison?.length || 0);
+  step = Math.min(step, frameCount - 1);
+  const frame = frames[Math.min(step,frames.length-1)];
+  const edited = trace.comparison?.[Math.min(step,trace.comparison.length-1)];
+  $('#step-label').textContent = edited ? `Original L${frame.line} · Changed L${edited.line} · ${step+1}/${frameCount}` : `After line ${frame.line} · ${step+1}/${frameCount}`;
+  $('#trace-slider').max = frameCount - 1;
   $('#trace-slider').value = step;
   $('#prev-step').disabled = step === 0;
-  $('#next-step').disabled = step === frames.length - 1;
-  if (trace.mode === 'comparison') {
-    const other = trace.comparison[step];
-    $('#diagram').innerHTML = `<div class="comparison"><h4>Original · backup = cart</h4><div class="diagram">${objectDiagram(frame)}</div></div><div class="comparison"><h4>Your experiment · backup = cart.copy()</h4><div class="diagram">${objectDiagram(other)}</div></div>`;
+  $('#next-step').disabled = step === frameCount - 1;
+  if (trace.comparison) {
+    const other = trace.comparison[Math.min(step,trace.comparison.length-1)];
+    $('#diagram').innerHTML = `<div class="comparison"><h4>Original · after line ${frame.line}${step >= frames.length-1 ? ' · finished' : ''}</h4><div class="diagram">${objectDiagram(frame)}</div><p class="trace-source">${escapeHTML(frame.source)}${frame.output ? ' → '+escapeHTML(frame.output):''}</p></div><div class="comparison"><h4>Your experiment · after line ${other.line}${step >= trace.comparison.length-1 ? ' · finished' : ''}</h4><div class="diagram">${objectDiagram(other)}</div><p class="trace-source">${escapeHTML(other.source)}${other.output ? ' → '+escapeHTML(other.output):''}</p></div>`;
   } else {
     $('#diagram').innerHTML = objectDiagram(frame);
   }
-  $('#output').textContent = frame.output ? `Printed → ${frame.output}` : `Just ran → ${frame.source}`;
+  $('#output').textContent = edited ? `Original → ${frame.output || 'not printed yet'} · Changed → ${edited.output || 'not printed yet'}` : frame.output ? `Printed → ${frame.output}` : `Just ran → ${frame.source}`;
+  const evidence = trace.evidence;
+  $('#evidence-note').hidden = !evidence;
+  if (evidence) $('#evidence-note').textContent = `Verified execution · ${session.title || 'The cart experiment'} · These snapshots were generated by Python.`;
 }
 
 function renderSummary() {
   const summary = session.summary;
   $('#summary').hidden = !summary;
   if (!summary) return;
-  $('#summary').innerHTML = `<h3>You put your idea to the test.</h3><p>${summary.transferCorrect ? 'Your fresh prediction and explanation matched Python.' : 'Use the replay to explore the fresh example, then try another session.'}</p><dl><dt>Your first explanation</dt><dd>${escapeHTML(session.initialClaim?.quote || '')}</dd><dt>The fresh example</dt><dd>${summary.after.outputCorrect ? 'Correct values' : 'Review the values'} · ${summary.after.reasonCorrect ? 'Both changes explained' : 'Explore mutation and reassignment'}</dd></dl><button class="primary" id="copy-summary">Copy lesson record ↗</button><button class="outline" id="again">Try again</button><p id="copy-status" role="status"></p>`;
+  const after = summary.after || {};
+  $('#summary').innerHTML = `<span class="completion-stamp">EXPERIMENT COMPLETE</span><h3>You put your idea to the test.</h3><p>${summary.transferCorrect ? 'Your fresh prediction and explanation matched Python.' : 'Use the replay to explore the fresh example, then revisit this idea.'}</p><dl><dt>Your first explanation</dt><dd>${escapeHTML(session.initialClaim?.quote || '')}</dd><dt>The fresh example</dt><dd>${after.outputCorrect ? 'Correct values' : 'Review the values'} · ${after.reasonCorrect ? 'Reasoning matched' : 'Revisit the reasoning'}</dd><dt>A note for your next lab</dt><dd>${escapeHTML(summary.reviewNote || 'Names can refer to a shared list. Mutation and reassignment do different things.')}</dd></dl><button class="primary" id="copy-summary">Copy lesson record ↗</button><button class="outline" id="again">Revisit</button><button class="outline" id="next-lesson">Next mystery ↗</button><p id="copy-status" role="status"></p>`;
   $('#copy-summary').onclick = copySummary;
-  $('#again').onclick = newSession;
+  $('#again').onclick = () => newSession(selectedLesson);
+  $('#next-lesson').onclick = () => newSession(nextLesson());
+  rememberCompletion();
 }
 
 function render() {
   const traceIdentity = JSON.stringify([session.trace?.mode,session.trace?.line]);
   if (lastTrace !== traceIdentity) {
-    step = Math.max(0, (session.trace?.frames || []).findIndex(frame => frame.line === session.trace?.line));
+    step = session.trace?.comparison ? Math.max(session.trace.frames.length,session.trace.comparison.length)-1 : session.trace?.focusIndex ?? Math.max(0, (session.trace?.frames || []).findIndex(frame => frame.line === session.trace?.line));
     lastTrace = traceIdentity;
   }
   const phase = /transfer|complete/.test(session.stage) ? 2 : /replay|compare/.test(session.stage) ? 1 : 0;
@@ -142,16 +182,19 @@ function render() {
     if (index === phase) node.setAttribute('aria-current','step'); else node.removeAttribute('aria-current');
   });
   $('#coach-status').textContent = session.stage === 'complete' ? 'A little closer to understanding' : /confirm/.test(session.stage) ? 'Check what I heard' : 'One question at a time';
-  $('#lesson-name').textContent = phase === 2 ? 'A fresh experiment' : 'The cart experiment';
+  selectedLesson = session.lessonId || 'alias';
+  $('#lesson-name').textContent = `${session.title || 'The cart experiment'}${phase === 2 ? ' · fresh challenge' : ''}`;
   const messages = session.history.slice(-6);
   $('#conversation').innerHTML = messages.map(message => `<div class="message ${message.role === 'learner' ? 'learner' : ''}">${message.role === 'learner' ? '<span class="message-label">Your words</span>' : ''}${escapeHTML(message.role === 'coach' ? localize(message.text) : message.text)}</div>`).join('');
   $('#conversation').scrollTop = $('#conversation').scrollHeight;
   const showClaim = /confirm/.test(session.stage);
   $('#claim').hidden = !showClaim;
-  if (showClaim) $('#claim').textContent = 'You can confirm, speak a correction, or edit your answer below.';
+  if (showClaim) $('#claim').innerHTML = `<span class="claim-label">YOUR MODEL, BEFORE WE RUN</span><strong>${escapeHTML(session.claim?.count ?? session.claim?.values?.join(', ') ?? session.claim?.value ?? 'Your prediction')}</strong><span>${escapeHTML(session.claim?.quote || '')}</span><small>Confirm it, or tell me what to change.</small>`;
   form.hidden = session.stage === 'complete';
   $('#quick-actions').innerHTML = '';
-  const options = /confirm/.test(session.stage) ? [['Haan, correct','haan'],['Let me correct it','no']] : session.stage === 'replay' ? [['Try an actual copy','make it a copy']] : session.stage === 'compare' ? [['Try a fresh example','next']] : [];
+  const action = session.intervention;
+  const actionText = typeof action === 'string' ? action : action?.command || 'make it a copy';
+  const options = /confirm/.test(session.stage) ? [['Haan, correct','haan'],['Let me correct it','no']] : session.stage === 'replay' ? [[typeof action === 'object' ? action.label || actionText : actionText,actionText]] : session.stage === 'compare' ? [['Try a fresh example','next']] : [];
   options.forEach(([label,text]) => {
     const button = document.createElement('button');
     button.type = 'button'; button.textContent = label;
@@ -159,12 +202,15 @@ function render() {
     $('#quick-actions').append(button);
   });
   codeView(); renderTrace(); renderSummary();
-  $('#save-status').textContent = 'Progress saved';
+  $('#save-status').textContent = savedStatus;
+  $('#evidence-note').hidden = !session.trace?.evidence;
+  renderCatalog();
+  updateClock();
 }
 
 async function submitTurn(text) {
   if (busy || !session || !text.trim()) return;
-  stopRecording(false);
+  stopRecording(true);
   setBusy(true);
   const trimmed = text.trim();
   // Keep this key on retry, so an uncertain network response cannot add two turns.
@@ -172,8 +218,11 @@ async function submitTurn(text) {
     pendingTurn = {text:trimmed,version:session.version,requestId:crypto.randomUUID()};
   }
   try {
+    const previousStage = session.stage;
     session = await api(`/api/sessions/${credentials.id}/turn`, {method:'POST',body:pendingTurn});
+    if (vivaMode && session.stage === 'transfer' && previousStage !== 'transfer') vivaDeadline = Date.now()+60000;
     pendingTurn = null;
+    savedStatus = 'Progress saved';
     answer.value = '';
     render();
     voiceStatus('Or dictate into this box with Wispr Flow.');
@@ -185,26 +234,31 @@ async function submitTurn(text) {
     } else {
       voiceStatus(`Couldn’t save your answer. Your text is still here. ${error.status ? error.message : 'Check the connection and try again.'}`,true);
     }
-    $('#save-status').textContent = 'Connection interrupted';
+    savedStatus = 'Connection interrupted · your answer is kept';
   } finally {setBusy(false);}
 }
 
-async function newSession() {
+async function newSession(lessonId = selectedLesson, focus = true) {
   if (busy) return;
   stopRecording(true);
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   setBusy(true);
   try {
-    session = await api('/api/sessions', {method:'POST',body:{},auth:false});
+    session = await api('/api/sessions', {method:'POST',body:{lessonId},auth:false});
     storeCredentials({id:session.id,token:session.token});
-    pendingTurn = null; lastTrace = null; answer.value = ''; render();
+    pendingTurn = null; lastTrace = null; answer.value = ''; selectedLesson = lessonId; savedStatus = 'Progress saved';
+    vivaDeadline = vivaMode ? Date.now()+60000 : undefined;
+    render();
+    if (focus) $('.workspace-heading').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',block:'start'});
     voiceStatus('Or dictate into this box with Wispr Flow.');
   } catch {
-    voiceStatus('The lesson server is unavailable. Press New session to retry.',true);
+    savedStatus = 'Connection interrupted';
+    voiceStatus('The lesson server is unavailable. Press Restart lesson to retry.',true);
   } finally {setBusy(false);}
 }
 
 function stopRecording(cancel) {
+  clearTimeout(pauseTimer);
   if (!recognition) return;
   if (cancel) {recordingGeneration++; recognition.abort();} else recognition.stop();
   recording = false;
@@ -226,9 +280,12 @@ function startRecording() {
   const generation = ++recordingGeneration;
   const base = answer.value.trim();
   let captured = false;
+  let recognitionFailed = false;
   instance.lang = $('#language').value === 'hi' ? 'hi-IN' : 'en-IN';
   instance.continuous = true;
   instance.interimResults = true;
+  recording = true;
+  $('#mic-label').textContent = 'Starting microphone…';
   instance.onstart = () => {
     if (generation !== recordingGeneration) return;
     recording = true; $('#mic').classList.add('recording');
@@ -245,22 +302,30 @@ function startRecording() {
     answer.value = [base, final.trim()].filter(Boolean).join(' ');
     captured = Boolean(final.trim());
     voiceStatus(interim ? `Hearing… ${interim}` : 'Captured. Review your words before sending.');
+    clearTimeout(pauseTimer);
+    if ($('#voice-autosend').checked && final.trim() && !interim) {
+      pauseTimer = setTimeout(() => {
+        if (generation === recordingGeneration && !busy && answer.value.trim()) submitTurn(answer.value);
+      },2200);
+    }
   };
   instance.onerror = event => {
     if (generation !== recordingGeneration) return;
+    clearTimeout(pauseTimer);
+    recognitionFailed = true;
     const messages = {'not-allowed':'Microphone access was denied. Enable it in your browser, use Wispr Flow, or type your answer.',network:'Speech recognition lost its connection. Your text is kept. Retry or dictate with Wispr Flow.','audio-capture':'No microphone was found. Connect one, or type your answer.','no-speech':'I couldn’t hear an answer. Try again when you’re ready.','language-not-supported':'This language is unavailable in browser speech. Use Wispr Flow or type your answer.'};
     voiceStatus(messages[event.error] || 'Recognition stopped. You can retry or edit your answer.',true);
   };
   instance.onend = () => {
     if (generation !== recordingGeneration) return;
     recording = false; $('#mic').classList.remove('recording'); $('#mic-label').textContent = 'Speak your answer';
-    if (captured) voiceStatus('Captured. Review your words before sending.');
+    if (captured && !recognitionFailed) voiceStatus('Captured. Review your words before sending.');
   };
-  try {instance.start();} catch {voiceStatus('Could not start the microphone. Retry or dictate with Wispr Flow.',true);}
+  try {instance.start();} catch {recording=false; $('#mic-label').textContent='Speak your answer'; voiceStatus('Could not start the microphone. Retry or dictate with Wispr Flow.',true);}
 }
 
 async function copySummary() {
-  const record = {lesson:'Pehla Farq · Cart backup',initialClaim:session.initialClaim,transferClaim:session.transferClaim,summary:session.summary,history:session.history};
+  const record = {lesson:`Pehla Farq · ${session.title || 'Cart backup'}`,initialClaim:session.initialClaim,transferClaim:session.transferClaim,summary:session.summary,history:session.history};
   try {await navigator.clipboard.writeText(JSON.stringify(record,null,2)); $('#copy-status').textContent = 'Lesson record copied.';}
   catch {
     const blob = new Blob([JSON.stringify(record,null,2)],{type:'application/json'});
@@ -272,7 +337,7 @@ async function copySummary() {
 
 form.onsubmit = event => {event.preventDefault(); submitTurn(answer.value);};
 $('#mic').onclick = startRecording;
-$('#restart').onclick = newSession;
+$('#restart').onclick = () => newSession(selectedLesson);
 $('#language').onchange = () => {stopRecording(true); if (session) render();};
 $('#sound').onclick = () => {
   readAloud = !readAloud;
@@ -282,6 +347,15 @@ $('#sound').onclick = () => {
 };
 $('#voice-help').onclick = () => $('#help-dialog').showModal();
 $('#close-help').onclick = () => $('#help-dialog').close();
+$('#repeat-prompt').onclick = () => {
+  if (!session || !('speechSynthesis' in window)) return voiceStatus('Spoken prompts are unavailable in this browser.',true);
+  const previous = readAloud;
+  readAloud = true; speak(session.prompt); readAloud = previous;
+};
+$('#voice-autosend').onchange = () => {
+  clearTimeout(pauseTimer);
+  voiceStatus($('#voice-autosend').checked ? 'After a clear final transcript and a 2-second pause, your words will be sent. Confirm the interpretation before any feedback.' : 'Review your transcript and press Send when ready.');
+};
 $('#trace-slider').oninput = event => {step = Number(event.target.value); codeView(); renderTrace();};
 $('#prev-step').onclick = () => {step--; codeView(); renderTrace();};
 $('#next-step').onclick = () => {step++; codeView(); renderTrace();};
@@ -289,6 +363,7 @@ window.addEventListener('pagehide',() => {stopRecording(true); if ('speechSynthe
 
 async function initialize() {
   setBusy(true);
+  try {catalog = (await api('/api/lessons',{auth:false})).lessons; renderCatalog();} catch {}
   try {
     const stored = localStorage.getItem(storageKey);
     if (stored) {
@@ -296,8 +371,80 @@ async function initialize() {
       session = await api(`/api/sessions/${credentials.id}`);
       render(); setBusy(false); return;
     }
-  } catch {credentials = null;}
+  } catch (error) {
+    if (error.status === 401) credentials = null;
+    else if (credentials) {
+      savedStatus = 'Unable to reconnect to your saved lesson';
+      voiceStatus('Your saved session is kept. Reload to reconnect, or choose a lesson to start again.',true);
+      setBusy(false); return;
+    }
+  }
   setBusy(false);
-  await newSession();
+  await newSession(selectedLesson,false);
 }
+
+function renderCatalog() {
+  if (!catalog.length) return;
+  const marks = ['↗','↺','⌁','⊞'];
+  $('#lesson-grid').innerHTML = catalog.map((lesson,index) => {
+    const completed = journal.filter(item => item.lessonId === lesson.id);
+    const latest = completed.at(-1);
+    return `<button class="lesson-card ${selectedLesson === lesson.id ? 'selected' : ''}" data-lesson="${escapeHTML(lesson.id)}" aria-pressed="${selectedLesson === lesson.id}"><span class="lesson-symbol">${marks[index%marks.length]}</span><span class="lesson-card-content"><strong>${escapeHTML(lesson.title)}</strong><span>${escapeHTML(lesson.description)}</span><small>${latest ? latest.summary.transferCorrect ? 'Fresh challenge explained ✓' : 'Ready to revisit ↺' : 'Start an experiment'} <span>↗</span></small></span></button>`;
+  }).join('');
+  $('#lesson-grid').querySelectorAll('button').forEach(button => {button.disabled=busy;button.onclick=()=>newSession(button.dataset.lesson);});
+  $('#journal-count').textContent = journal.length;
+  const review = journal.filter(item => !item.summary.transferCorrect);
+  $('#revision-note').textContent = review.length ? `${review.length} experiment${review.length === 1 ? '' : 's'} to revisit. Try explaining them again in your own words.` : journal.length ? `${journal.length} completed experiment${journal.length === 1 ? '' : 's'}. Your explanations are ready for revision.` : 'Your completed experiments will become a personal revision list.';
+}
+
+function rememberCompletion() {
+  if (journal.some(item => item.id === session.id)) return;
+  journal.push({id:session.id,lessonId:session.lessonId || 'alias',title:session.title || 'Cart backup',at:new Date().toISOString(),initialClaim:session.initialClaim,transferClaim:session.transferClaim,summary:session.summary});
+  journal=journal.slice(-100);
+  try {localStorage.setItem(journalKey,JSON.stringify(journal));} catch {}
+}
+
+function nextLesson() {
+  const ids=catalog.map(item=>item.id);
+  return ids.find(id=>!journal.some(item=>item.lessonId===id)) || ids[(ids.indexOf(selectedLesson)+1)%ids.length] || 'alias';
+}
+
+function openJournal() {
+  const explained=journal.filter(item=>item.summary.transferCorrect).length;
+  $('#journal-stats').innerHTML=`<div><strong>${journal.length}</strong><span>Experiments completed</span></div><div><strong>${explained}</strong><span>Fresh cases explained</span></div><div><strong>${journal.length-explained}</strong><span>Ready to revisit</span></div>`;
+  $('#journal-list').innerHTML=journal.length ? [...journal].reverse().map(item=>`<article class="journal-entry"><div><h3>${escapeHTML(item.title)}</h3><span class="result-pill ${item.summary.transferCorrect?'understood':''}">${item.summary.transferCorrect?'Explained independently':'Revisit this idea'}</span></div><blockquote>“${escapeHTML(item.initialClaim?.quote || '')}”</blockquote><p>${escapeHTML(item.summary.reviewNote || 'Try the fresh example again and explain each change.')}</p><button class="plain" data-review="${escapeHTML(item.lessonId)}">Run a fresh session ↗</button></article>`).join('') : '<div class="journal-empty"><span>✳</span><h3>Your first discovery goes here.</h3><p>Finish an experiment to save your explanation, the fresh challenge, and a revision note.</p></div>';
+  $('#journal-list').querySelectorAll('[data-review]').forEach(button=>button.onclick=()=>{$('#journal-dialog').close();newSession(button.dataset.review);});
+  $('#export-journal').disabled=!journal.length;
+  $('#journal-dialog').showModal();
+}
+
+function setMode(enabled) {
+  vivaMode=enabled;
+  $('#guided-mode').setAttribute('aria-pressed',String(!enabled));
+  $('#viva-mode').setAttribute('aria-pressed',String(enabled));
+  $('#mode-note').textContent=enabled?'Explain it as you would in a lab viva. The timer is for practice; it never grades you.':'Take your time. Explore every line.';
+  vivaDeadline=enabled ? Date.now()+60000 : undefined;
+  clearInterval(vivaInterval);
+  if (enabled) vivaInterval=setInterval(updateClock,1000);
+  updateClock();
+}
+
+function updateClock() {
+  const active=vivaMode && session && ['predict','transfer'].includes(session.stage);
+  $('#viva-clock').hidden=!active;
+  if (!active) return;
+  const seconds=Math.max(0,Math.ceil((vivaDeadline-Date.now())/1000));
+  $('#viva-clock').textContent=seconds ? `${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}` : 'Keep thinking — take your time';
+}
+
+$('#journal-button').onclick=openJournal;
+$('#open-revision').onclick=openJournal;
+$('#close-journal').onclick=()=>$('#journal-dialog').close();
+$('#guided-mode').onclick=()=>setMode(false);
+$('#viva-mode').onclick=()=>setMode(true);
+$('#surprise').onclick=()=>newSession(nextLesson());
+$('#export-journal').onclick=async()=>{
+  try {await navigator.clipboard.writeText(JSON.stringify(journal,null,2));$('#journal-export-status').textContent='Journal copied.';}
+  catch {const blob=new Blob([JSON.stringify(journal,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='pehla-farq-journal.json';link.click();URL.revokeObjectURL(url);$('#journal-export-status').textContent='Journal downloaded.';}
+};
 initialize();

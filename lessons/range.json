@@ -1,0 +1,174 @@
+{
+  "id": "range",
+  "title": "Lab bench visits",
+  "source": "visits = []\nfor bench in range(1, 4):\n    visits.append(bench)\nprint(visits)",
+  "prompts": {
+    "en": "Which bench numbers print? Explain where the loop stops.",
+    "hinglish": "Kaunse bench numbers print honge? Batao loop kahan rukega."
+  },
+  "checkpoints": [
+    {
+      "line": 4,
+      "variable": "visits",
+      "expected": [
+        1,
+        2,
+        3
+      ]
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "stop-is-included",
+      "reason": "The stop number is included in the range."
+    }
+  ],
+  "output": "[1, 2, 3]",
+  "trace": [
+    {
+      "line": 1,
+      "source": "visits = []",
+      "variables": {
+        "visits": "list1"
+      },
+      "objects": {
+        "list1": []
+      },
+      "output": ""
+    },
+    {
+      "line": 2,
+      "source": "for bench in range(1, 4):",
+      "variables": {
+        "visits": "list1"
+      },
+      "objects": {
+        "list1": []
+      },
+      "output": "",
+      "scalars": {
+        "bench": 1
+      }
+    },
+    {
+      "line": 3,
+      "source": "    visits.append(bench)",
+      "variables": {
+        "visits": "list1"
+      },
+      "objects": {
+        "list1": [
+          1
+        ]
+      },
+      "output": "",
+      "scalars": {
+        "bench": 1
+      }
+    },
+    {
+      "line": 2,
+      "source": "for bench in range(1, 4):",
+      "variables": {
+        "visits": "list1"
+      },
+      "objects": {
+        "list1": [
+          1
+        ]
+      },
+      "output": "",
+      "scalars": {
+        "bench": 2
+      }
+    },
+    {
+      "line": 3,
+      "source": "    visits.append(bench)",
+      "variables": {
+        "visits": "list1"
+      },
+      "objects": {
+        "list1": [
+          1,
+          2
+        ]
+      },
+      "output": "",
+      "scalars": {
+        "bench": 2
+      }
+    },
+    {
+      "line": 2,
+      "source": "for bench in range(1, 4):",
+      "variables": {
+        "visits": "list1"
+      },
+      "objects": {
+        "list1": [
+          1,
+          2
+        ]
+      },
+      "output": "",
+      "scalars": {
+        "bench": 3
+      }
+    },
+    {
+      "line": 3,
+      "source": "    visits.append(bench)",
+      "variables": {
+        "visits": "list1"
+      },
+      "objects": {
+        "list1": [
+          1,
+          2,
+          3
+        ]
+      },
+      "output": "",
+      "scalars": {
+        "bench": 3
+      }
+    },
+    {
+      "line": 2,
+      "source": "for bench in range(1, 4):",
+      "variables": {
+        "visits": "list1"
+      },
+      "objects": {
+        "list1": [
+          1,
+          2,
+          3
+        ]
+      },
+      "output": "",
+      "scalars": {
+        "bench": 3
+      }
+    },
+    {
+      "line": 4,
+      "source": "print(visits)",
+      "variables": {
+        "visits": "list1"
+      },
+      "objects": {
+        "list1": [
+          1,
+          2,
+          3
+        ]
+      },
+      "output": "[1, 2, 3]",
+      "scalars": {
+        "bench": 3
+      }
+    }
+  ]
+}

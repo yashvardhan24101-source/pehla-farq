@@ -1,16 +1,17 @@
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
 import { randomBytes, randomUUID, createHash } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
-import { createLesson, applyTurn } from './server/tutor.mjs';
+import { createLesson, applyTurn, lessonCatalog, withLessonMetadata } from './server/tutor.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(root, 'public');
-const lessons = Object.fromEntries(['alias','copy','transfer'].map(name => [
-  name, JSON.parse(readFileSync(path.join(root, 'lessons', name + '.json'), 'utf8'))
+const lessonDir = path.join(root,'lessons');
+const lessons = Object.fromEntries(readdirSync(lessonDir).filter(file => file.endsWith('.json')).map(file => [
+  path.basename(file,'.json'), JSON.parse(readFileSync(path.join(lessonDir,file),'utf8'))
 ]));
 const dbPath = process.env.DB_PATH || path.join(root, 'data', 'sessions.sqlite');
 if (dbPath !== ':memory:') mkdirSync(path.dirname(dbPath), {recursive:true});
@@ -113,11 +114,13 @@ async function serve(request,response) {
     db.prepare('SELECT 1').get();
     return sendJson(response,200,{ok:true});
   }
+  if (request.method === 'GET' && route === '/api/lessons') return sendJson(response,200,{lessons:lessonCatalog});
   if (route === '/api/sessions' && request.method === 'POST') {
-    await body(request);
+    const { lessonId = 'alias' } = await body(request);
+    if (!lessonCatalog.some(lesson => lesson.id === lessonId)) throw fail(400,'Unknown lesson ID.');
     const id = randomUUID();
     const token = randomBytes(32).toString('base64url');
-    const state = createLesson(lessons);
+    const state = createLesson(lessons,lessonId);
     sql.create.run(id,digest(token),JSON.stringify(state));
     return sendJson(response,201,{id,token,version:0,...state});
   }
@@ -125,7 +128,7 @@ async function serve(request,response) {
   if (match) {
     if (!match[2] && request.method === 'GET') {
       const {id,version,state} = authenticate(request,match[1]);
-      return sendJson(response,200,{id,version,...JSON.parse(state)});
+      return sendJson(response,200,{id,version,...withLessonMetadata(JSON.parse(state))});
     }
     if (match[2] && request.method === 'POST') return sendJson(response,200,recordTurn(request,match[1],await body(request)));
     throw fail(405,'Method not allowed.');

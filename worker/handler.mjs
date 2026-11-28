@@ -1,4 +1,4 @@
-import {createLesson,applyTurn} from '../server/tutor.mjs';
+import {createLesson,applyTurn,lessonCatalog,withLessonMetadata} from '../server/tutor.mjs';
 import {lessons,assets} from './generated.mjs';
 
 const failure = (status,message) => Object.assign(new Error(message),{status});
@@ -35,6 +35,7 @@ async function route(request,env) {
     if (!['GET','HEAD'].includes(request.method)) throw failure(405,'Method not allowed.');
     return new Response(request.method === 'HEAD' ? null : asset.body,{headers:{'content-type':asset.type,'cache-control':'no-cache','x-content-type-options':'nosniff','referrer-policy':'no-referrer'}});
   }
+  if (url.pathname === '/api/lessons' && request.method === 'GET') return json({lessons:lessonCatalog});
   if (!env.DB) throw failure(503,'The lesson database is being connected. Please retry shortly.');
   const db=env.DB;
   if (url.pathname === '/api/health' && request.method === 'GET') {
@@ -42,10 +43,11 @@ async function route(request,env) {
     return json({ok:true});
   }
   if (url.pathname === '/api/sessions' && request.method === 'POST') {
-    await input(request);
+    const {lessonId='alias'}=await input(request);
+    if (!lessonCatalog.some(lesson=>lesson.id===lessonId)) throw failure(400,'Unknown lesson.');
     const id=crypto.randomUUID();
     const token=crypto.randomUUID().replaceAll('-','')+crypto.randomUUID().replaceAll('-','');
-    const state=createLesson(lessons);
+    const state=createLesson(lessons,lessonId);
     await db.prepare('INSERT INTO sessions(id,token_hash,version,state) VALUES(?,?,0,?)').bind(id,await hash(token),JSON.stringify(state)).run();
     return json({id,token,version:0,...state},201);
   }
@@ -53,7 +55,7 @@ async function route(request,env) {
   if (!match) throw failure(404,'Unknown API route.');
   const id=match[1];
   const row=await authorized(request,db,id);
-  if (!match[2] && request.method === 'GET') return json({id,version:row.version,...JSON.parse(row.state)});
+  if (!match[2] && request.method === 'GET') return json({id,version:row.version,...withLessonMetadata(JSON.parse(row.state))});
   if (!match[2] || request.method !== 'POST') throw failure(405,'Method not allowed.');
   const {text,version,requestId}=await input(request);
   if (typeof text !== 'string' || !text.trim() || text.length > 1000) throw failure(400,'Provide 1–1000 characters of speech.');

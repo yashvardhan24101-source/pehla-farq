@@ -5,6 +5,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
+import { DatabaseSync } from 'node:sqlite';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
@@ -91,7 +92,10 @@ async function request(path, { body, token, expectStatus = 200 } = {}) {
   return responseBody ? JSON.parse(responseBody) : undefined;
 }
 
-const createSession = () => request('/api/sessions', { body: {}, expectStatus: 201 });
+const createSession = (lessonId) => request('/api/sessions', {
+  body: lessonId ? { lessonId } : {},
+  expectStatus: 201,
+});
 const getSession = (session, token = session.token) => request(sessionPath(session), { token });
 
 function submit(session, version, text, requestId, expectStatus = 200) {
@@ -227,4 +231,153 @@ test('the correct transfer numbers do not override incorrect causal reasoning', 
   assert.equal(complete.summary.after.outputCorrect, true);
   assert.equal(complete.summary.after.reasonCorrect, false);
   assert.equal(complete.summary.transferCorrect, false);
+});
+
+test('the catalog advertises four distinct lessons and rejects an unsupported choice', async () => {
+  const { lessons } = await request('/api/lessons');
+  assert.deepEqual(lessons.map(({ id }) => id).sort(), ['alias', 'loops', 'nested', 'range']);
+  assert.equal(new Set(lessons.map(({ title }) => title)).size, lessons.length);
+  for (const lesson of lessons) {
+    assert.ok(lesson.title && lesson.concept && lesson.description && lesson.intervention);
+    assert.ok(!('trace' in lesson) && !('summary' in lesson) && !('answer' in lesson));
+  }
+  await request('/api/sessions', { body: { lessonId: 'unsupported' }, expectStatus: 400 });
+  const defaultSession = await createSession();
+  assert.equal(defaultSession.lessonId, 'alias');
+});
+
+const newLessons = [
+  {
+    id: 'loops',
+    prediction: 'two because samples accumulate across iterations',
+    intervention: 'move the reset outside the loop',
+    transfer: 'seven because the total resets each iteration',
+    divergentLine: 2,
+    divergentOccurrence: 2,
+    comparisonOutput: '[3,5]',
+    transferOutput: '7',
+  },
+  {
+    id: 'range',
+    prediction: 'four because the endpoint is included',
+    intervention: 'include the stop',
+    transfer: 'three because the stop is excluded and the step is two',
+    divergentLine: 4,
+    comparisonOutput: '[1,2,3,4]',
+    transferOutput: '[2,4,6]',
+  },
+  {
+    id: 'nested',
+    prediction: 'one because the copy duplicates each inner list',
+    intervention: 'copy each row',
+    transfer: 'one because replacing a row changes only the outer copy',
+    divergentLine: 2,
+    comparisonOutput: '[3]',
+    transferOutput: '1',
+  },
+];
+
+for (const lesson of newLessons) {
+  const { id, prediction, intervention, transfer } = lesson;
+  test(id + ' completes prediction, comparison and transfer without revealing the answer early', async () => {
+    const session = await createSession(id);
+    assert.equal(session.lessonId, id);
+    assert.equal(session.stage, 'predict');
+    assert.equal(session.trace, null);
+    assert.ok(session.code.length > 0);
+    const draft = await submit(session, session.version, prediction, 'predict');
+    assert.equal(draft.stage, 'confirm');
+    assert.equal(draft.trace, null);
+    assert.equal(draft.summary, null);
+    const replay = await submit(session, draft.version, 'yes', 'confirm');
+    assert.equal(replay.stage, 'replay');
+    assert.equal(replay.trace.line, lesson.divergentLine);
+    assert.ok(replay.trace.frames.some(({ line }) => line === replay.trace.line));
+    if (lesson.divergentOccurrence) {
+      const occurrences = replay.trace.frames.flatMap(({ line }, index) =>
+        line === lesson.divergentLine ? [index] : []
+      );
+      assert.equal(replay.trace.focusIndex, occurrences[lesson.divergentOccurrence - 1]);
+    }
+    const comparison = await submit(session, replay.version, intervention, 'compare');
+    assert.equal(comparison.stage, 'compare');
+    assert.notDeepEqual(comparison.code, replay.code);
+    assert.notDeepEqual(comparison.trace.frames, comparison.trace.comparison);
+    assert.equal(compactOutput(comparison.trace.comparison), lesson.comparisonOutput);
+    if (id === 'nested') {
+      const shallow = replay.trace.frames[replay.trace.focusIndex];
+      const perRow = comparison.trace.comparison.find(({ line }) => line === 2);
+      assert.notEqual(shallow.names.readings, shallow.names.backup, 'shallow copy makes a new outer list');
+      assert.equal(firstRow(shallow, 'readings'), firstRow(shallow, 'backup'));
+      assert.notEqual(firstRow(perRow, 'readings'), firstRow(perRow, 'backup'));
+    }
+    const fresh = await submit(session, comparison.version, 'next', 'start-transfer');
+    assert.equal(fresh.stage, 'transfer');
+    assert.equal(fresh.trace, null);
+    assert.notDeepEqual(fresh.code, replay.code);
+    const transferDraft = await submit(session, fresh.version, transfer, 'draft-transfer');
+    assert.equal(transferDraft.stage, 'confirm_transfer');
+    assert.equal(transferDraft.trace, null);
+    assert.equal(transferDraft.summary, null);
+    const completed = await submit(session, transferDraft.version, 'yes', 'confirm-transfer');
+    assert.equal(completed.stage, 'complete');
+    assert.equal(completed.lessonId, id);
+    assert.equal(completed.summary.initialCorrect, false);
+    assert.equal(completed.summary.transferCorrect, true);
+    assert.equal(compactOutput(completed.trace.frames), lesson.transferOutput);
+    assert.ok(completed.summary.reflection);
+    assert.ok(completed.summary.reviewNote);
+  });
+}
+
+function compactOutput(frames) {
+  return frames.at(-1).output.replace(/\s/g, '');
+}
+
+function firstRow(frame, name) {
+  return frame.edges[frame.names[name]][0];
+}
+
+test('a contradictory or unknown idea remains unresolved before any trace is shown', async () => {
+  const session = await createSession('range');
+  const unknown = await submit(session, session.version, 'four because I have a hunch', 'hunch');
+  assert.equal(unknown.stage, 'predict');
+  assert.equal(unknown.trace, null);
+  assert.equal(unknown.summary, null);
+  const disagreement = await submit(
+    session, unknown.version, 'four because the stop is included and the stop is excluded', 'contradiction'
+  );
+  assert.equal(disagreement.stage, 'predict');
+  assert.equal(disagreement.trace, null);
+  assert.equal(disagreement.summary, null);
+});
+
+test('a saved pre-catalog alias session still resumes the prediction it confirmed', async () => {
+  const session = await createSession();
+  const draft = await submit(session, session.version, copiedListClaim, 'legacy-predict');
+  const replay = await submit(session, draft.version, 'yes', 'legacy-confirm');
+  assert.equal(replay.stage, 'replay');
+
+  // Reconstruct the state shape written before the lesson catalog was added.
+  const db = new DatabaseSync(join(tempDirectory, 'practice.sqlite'));
+  try {
+    const stored = db.prepare('SELECT state FROM sessions WHERE id = ?').get(session.id);
+    const legacy = JSON.parse(stored.state);
+    delete legacy.lessonId;
+    delete legacy.title;
+    delete legacy.concept;
+    delete legacy.intervention;
+    db.prepare('UPDATE sessions SET state = ? WHERE id = ?').run(JSON.stringify(legacy), session.id);
+  } finally {
+    db.close();
+  }
+
+  const resumed = await getSession(session);
+  assert.equal(resumed.lessonId, 'alias');
+  assert.equal(resumed.version, replay.version);
+  assert.deepEqual(resumed.trace, replay.trace);
+  assert.deepEqual(resumed.initialClaim, replay.initialClaim);
+  const comparison = await submit(session, resumed.version, 'make it a copy', 'legacy-compare');
+  assert.equal(comparison.stage, 'compare');
+  assert.equal(comparison.lessonId, 'alias');
 });

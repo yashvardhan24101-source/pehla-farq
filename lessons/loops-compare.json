@@ -1,0 +1,136 @@
+{
+  "id": "loops-compare",
+  "title": "Lab notebook, second version",
+  "source": "samples = []\nfor volts in [3, 5]:\n    samples.append(volts)\nprint(samples)",
+  "prompts": {
+    "en": "Which readings print after moving the setup line?",
+    "hinglish": "Setup line ki jagah badalne ke baad kaunse readings print honge?"
+  },
+  "checkpoints": [
+    {
+      "line": 4,
+      "variable": "samples",
+      "expected": [
+        3,
+        5
+      ]
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "outside-initialization-repeats",
+      "reason": "The assignment outside the loop runs on each pass."
+    }
+  ],
+  "output": "[3, 5]",
+  "trace": [
+    {
+      "line": 1,
+      "source": "samples = []",
+      "variables": {
+        "samples": "list1"
+      },
+      "objects": {
+        "list1": []
+      },
+      "output": ""
+    },
+    {
+      "line": 2,
+      "source": "for volts in [3, 5]:",
+      "variables": {
+        "samples": "list1"
+      },
+      "objects": {
+        "list1": []
+      },
+      "output": "",
+      "scalars": {
+        "volts": 3
+      }
+    },
+    {
+      "line": 3,
+      "source": "    samples.append(volts)",
+      "variables": {
+        "samples": "list1"
+      },
+      "objects": {
+        "list1": [
+          3
+        ]
+      },
+      "output": "",
+      "scalars": {
+        "volts": 3
+      }
+    },
+    {
+      "line": 2,
+      "source": "for volts in [3, 5]:",
+      "variables": {
+        "samples": "list1"
+      },
+      "objects": {
+        "list1": [
+          3
+        ]
+      },
+      "output": "",
+      "scalars": {
+        "volts": 5
+      }
+    },
+    {
+      "line": 3,
+      "source": "    samples.append(volts)",
+      "variables": {
+        "samples": "list1"
+      },
+      "objects": {
+        "list1": [
+          3,
+          5
+        ]
+      },
+      "output": "",
+      "scalars": {
+        "volts": 5
+      }
+    },
+    {
+      "line": 2,
+      "source": "for volts in [3, 5]:",
+      "variables": {
+        "samples": "list1"
+      },
+      "objects": {
+        "list1": [
+          3,
+          5
+        ]
+      },
+      "output": "",
+      "scalars": {
+        "volts": 5
+      }
+    },
+    {
+      "line": 4,
+      "source": "print(samples)",
+      "variables": {
+        "samples": "list1"
+      },
+      "objects": {
+        "list1": [
+          3,
+          5
+        ]
+      },
+      "output": "[3, 5]",
+      "scalars": {
+        "volts": 5
+      }
+    }
+  ]
+}

@@ -1,13 +1,13 @@
-import {readFileSync,writeFileSync,mkdirSync,cpSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync,cpSync,readdirSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=file => readFileSync(path.join(root,file),'utf8');
-const lessons=Object.fromEntries(['alias','copy','transfer'].map(name=>[name,JSON.parse(read(`lessons/${name}.json`))]));
-const assets=Object.fromEntries([['index.html','text/html; charset=utf-8'],['style.css','text/css; charset=utf-8'],['app.js','text/javascript; charset=utf-8']].map(([name,type])=>['/'+name,{type,body:read('public/'+name)}]));
+const lessons=Object.fromEntries(readdirSync(path.join(root,'lessons')).filter(name=>name.endsWith('.json')).map(name=>[name.slice(0,-5),JSON.parse(read(`lessons/${name}`))]));
+const assets=Object.fromEntries([['index.html','text/html; charset=utf-8'],['style.css','text/css; charset=utf-8'],['upgrade.css','text/css; charset=utf-8'],['app.js','text/javascript; charset=utf-8']].map(([name,type])=>['/'+name,{type,body:read('public/'+name)}]));
 mkdirSync(path.join(root,'dist/server'),{recursive:true});
 mkdirSync(path.join(root,'dist/.openai'),{recursive:true});
-const tutor=read('server/tutor.mjs').replaceAll('export function ','function ');
+const tutor=read('server/tutor.mjs').replaceAll('export function ','function ').replaceAll('export const ','const ');
 const handler=read('worker/handler.mjs').replace(/^import .*;\r?\n/gm,'');
 writeFileSync(path.join(root,'dist/server/index.js'),`${tutor}\nconst lessons=${JSON.stringify(lessons)};\nconst assets=${JSON.stringify(assets)};\n${handler}`);
 cpSync(path.join(root,'.openai/hosting.json'),path.join(root,'dist/.openai/hosting.json'));

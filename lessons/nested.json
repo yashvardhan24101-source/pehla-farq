@@ -1,0 +1,198 @@
+{
+  "id": "nested",
+  "title": "Readings backup",
+  "source": "readings = [[3], [5]]\nbackup = readings.copy()\nbackup[0].append(7)\nprint(readings[0])",
+  "prompts": {
+    "en": "What prints from the original readings? Explain what copy() did to the first row.",
+    "hinglish": "Original readings se kya print hoga? Copy ne pehli row ke saath kya kiya?"
+  },
+  "checkpoints": [
+    {
+      "line": 3,
+      "variable": "readings",
+      "expected": [
+        [
+          3,
+          7
+        ],
+        [
+          5
+        ]
+      ]
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "copy-clones-rows",
+      "reason": "copy() creates independent copies of the inner rows."
+    }
+  ],
+  "output": "[3, 7]",
+  "trace": [
+    {
+      "line": 1,
+      "source": "readings = [[3], [5]]",
+      "variables": {
+        "readings": "list1"
+      },
+      "objects": {
+        "list1": [
+          [
+            3
+          ],
+          [
+            5
+          ]
+        ],
+        "list2": [
+          3
+        ],
+        "list3": [
+          5
+        ]
+      },
+      "output": "",
+      "edges": {
+        "list1": {
+          "0": "list2",
+          "1": "list3"
+        }
+      }
+    },
+    {
+      "line": 2,
+      "source": "backup = readings.copy()",
+      "variables": {
+        "readings": "list1",
+        "backup": "list4"
+      },
+      "objects": {
+        "list1": [
+          [
+            3
+          ],
+          [
+            5
+          ]
+        ],
+        "list2": [
+          3
+        ],
+        "list3": [
+          5
+        ],
+        "list4": [
+          [
+            3
+          ],
+          [
+            5
+          ]
+        ]
+      },
+      "output": "",
+      "edges": {
+        "list1": {
+          "0": "list2",
+          "1": "list3"
+        },
+        "list4": {
+          "0": "list2",
+          "1": "list3"
+        }
+      }
+    },
+    {
+      "line": 3,
+      "source": "backup[0].append(7)",
+      "variables": {
+        "readings": "list1",
+        "backup": "list4"
+      },
+      "objects": {
+        "list1": [
+          [
+            3,
+            7
+          ],
+          [
+            5
+          ]
+        ],
+        "list2": [
+          3,
+          7
+        ],
+        "list3": [
+          5
+        ],
+        "list4": [
+          [
+            3,
+            7
+          ],
+          [
+            5
+          ]
+        ]
+      },
+      "output": "",
+      "edges": {
+        "list1": {
+          "0": "list2",
+          "1": "list3"
+        },
+        "list4": {
+          "0": "list2",
+          "1": "list3"
+        }
+      }
+    },
+    {
+      "line": 4,
+      "source": "print(readings[0])",
+      "variables": {
+        "readings": "list1",
+        "backup": "list4"
+      },
+      "objects": {
+        "list1": [
+          [
+            3,
+            7
+          ],
+          [
+            5
+          ]
+        ],
+        "list2": [
+          3,
+          7
+        ],
+        "list3": [
+          5
+        ],
+        "list4": [
+          [
+            3,
+            7
+          ],
+          [
+            5
+          ]
+        ]
+      },
+      "output": "[3, 7]",
+      "edges": {
+        "list1": {
+          "0": "list2",
+          "1": "list3"
+        },
+        "list4": {
+          "0": "list2",
+          "1": "list3"
+        }
+      }
+    }
+  ]
+}

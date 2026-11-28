@@ -1,0 +1,213 @@
+{
+  "id": "nested-compare",
+  "title": "Readings backup, second version",
+  "source": "readings = [[3], [5]]\nbackup = [row.copy() for row in readings]\nbackup[0].append(7)\nprint(readings[0])",
+  "prompts": {
+    "en": "What prints when every row is copied separately?",
+    "hinglish": "Jab har row alag se copy hoti hai, tab kya print hoga?"
+  },
+  "checkpoints": [
+    {
+      "line": 3,
+      "variable": "readings",
+      "expected": [
+        [
+          3
+        ],
+        [
+          5
+        ]
+      ]
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "row-copies-share-rows",
+      "reason": "Copying each row leaves the inner list objects shared."
+    }
+  ],
+  "output": "[3]",
+  "trace": [
+    {
+      "line": 1,
+      "source": "readings = [[3], [5]]",
+      "variables": {
+        "readings": "list1"
+      },
+      "objects": {
+        "list1": [
+          [
+            3
+          ],
+          [
+            5
+          ]
+        ],
+        "list2": [
+          3
+        ],
+        "list3": [
+          5
+        ]
+      },
+      "output": "",
+      "edges": {
+        "list1": {
+          "0": "list2",
+          "1": "list3"
+        }
+      }
+    },
+    {
+      "line": 2,
+      "source": "backup = [row.copy() for row in readings]",
+      "variables": {
+        "readings": "list1",
+        "backup": "list4"
+      },
+      "objects": {
+        "list1": [
+          [
+            3
+          ],
+          [
+            5
+          ]
+        ],
+        "list2": [
+          3
+        ],
+        "list3": [
+          5
+        ],
+        "list4": [
+          [
+            3
+          ],
+          [
+            5
+          ]
+        ],
+        "list5": [
+          3
+        ],
+        "list6": [
+          5
+        ]
+      },
+      "output": "",
+      "edges": {
+        "list1": {
+          "0": "list2",
+          "1": "list3"
+        },
+        "list4": {
+          "0": "list5",
+          "1": "list6"
+        }
+      }
+    },
+    {
+      "line": 3,
+      "source": "backup[0].append(7)",
+      "variables": {
+        "readings": "list1",
+        "backup": "list4"
+      },
+      "objects": {
+        "list1": [
+          [
+            3
+          ],
+          [
+            5
+          ]
+        ],
+        "list2": [
+          3
+        ],
+        "list3": [
+          5
+        ],
+        "list4": [
+          [
+            3,
+            7
+          ],
+          [
+            5
+          ]
+        ],
+        "list5": [
+          3,
+          7
+        ],
+        "list6": [
+          5
+        ]
+      },
+      "output": "",
+      "edges": {
+        "list1": {
+          "0": "list2",
+          "1": "list3"
+        },
+        "list4": {
+          "0": "list5",
+          "1": "list6"
+        }
+      }
+    },
+    {
+      "line": 4,
+      "source": "print(readings[0])",
+      "variables": {
+        "readings": "list1",
+        "backup": "list4"
+      },
+      "objects": {
+        "list1": [
+          [
+            3
+          ],
+          [
+            5
+          ]
+        ],
+        "list2": [
+          3
+        ],
+        "list3": [
+          5
+        ],
+        "list4": [
+          [
+            3,
+            7
+          ],
+          [
+            5
+          ]
+        ],
+        "list5": [
+          3,
+          7
+        ],
+        "list6": [
+          5
+        ]
+      },
+      "output": "[3]",
+      "edges": {
+        "list1": {
+          "0": "list2",
+          "1": "list3"
+        },
+        "list4": {
+          "0": "list5",
+          "1": "list6"
+        }
+      }
+    }
+  ]
+}
