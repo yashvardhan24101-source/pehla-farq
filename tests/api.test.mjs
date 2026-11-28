@@ -411,6 +411,20 @@ test('reverse viva requires a causal correction and accepts mutation without fre
   assert.equal(complete.summary.transferCorrect,false);
 });
 
+test('reverse viva clarifies binding-only answers and accepts beginner descriptions of mutation',async()=>{
+  const session=await createSession('teach-coach');
+  const incomplete=await submit(session,session.version,'two because const cannot be reassigned','binding-only');
+  assert.equal(incomplete.stage,'predict');
+  assert.equal(incomplete.trace,null);
+  assert.match(incomplete.prompt,/push still change/);
+  const explanation=await submit(session,incomplete.version,'two because push changes the contents but the variable still points to the same array','plain-explanation');
+  assert.equal(explanation.stage,'confirm');
+  assert.equal(explanation.trace,null);
+  const revealed=await submit(session,explanation.version,'haan','plain-confirmed');
+  assert.equal(revealed.trace.evidence.reasonCorrect,true);
+  assert.equal(revealed.trace.evidence.outputCorrect,true);
+});
+
 function firstRow(frame, name) {
   return frame.edges[frame.names[name]][0];
 }

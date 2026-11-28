@@ -15,6 +15,8 @@ let readAloud = false;
 let pendingTurn;
 const storageKey = 'pehla-farq-session-v1';
 let catalog = [];
+let catalogRequest;
+let catalogUpdated = 0;
 let selectedLesson = 'alias';
 let selectedLanguage = 'all';
 let inputMode = 'browser';
@@ -79,7 +81,7 @@ function speak(text) {
 async function api(path, {method = 'GET', body, auth = true} = {}) {
   const headers = {'Content-Type':'application/json'};
   if (auth && credentials) headers.Authorization = `Bearer ${credentials.token}`;
-  const response = await fetch(path, {method,headers,body:body === undefined ? undefined : JSON.stringify(body)});
+  const response = await fetch(path, {method,headers,cache:'no-store',body:body === undefined ? undefined : JSON.stringify(body)});
   const result = await response.json();
   if (!response.ok) {
     const error = new Error(result.error || 'The server could not save this turn.');
@@ -113,7 +115,7 @@ function codeView() {
   const oldLines = Array.isArray(original) ? original : typeof original === 'string' ? original.split('\n') : [];
   $('#code').innerHTML = session.code.map((source, index) => `<div class="code-line ${index+1 === currentLine ? 'active' : ''} ${session.trace?.comparison && oldLines[index] !== source ? 'changed' : ''}"><span class="line-number">${index+1}</span><span class="code-text">${highlight(source)}</span></div>`).join('');
   $('#change-note').hidden = !session.trace?.comparison;
-  if (session.trace?.comparison) $('#change-note').textContent = `Your spoken change → ${session.intervention || 'Make it a copy'}. Highlighted lines show the edited program.`;
+  if (session.trace?.comparison) $('#change-note').textContent = session.kind === 'reverse-viva' ? 'Two edits to compare: line 1 changes const to let; line 2 replaces push with assignment to a new array. Inspect both highlighted lines.' : `Your spoken change → ${session.intervention || 'Make it a copy'}. Highlighted lines show the edited program.`;
   $('#line-label').textContent = `${session.code.length} lines`;
   const prefix = session.lessonId || 'alias';
   $('#file-name').textContent = `${prefix}${/transfer|complete/.test(session.stage) ? '_fresh' : session.stage === 'compare' ? '_experiment' : ''}.${session.extension || 'py'}`;
@@ -441,7 +443,7 @@ window.addEventListener('pagehide',() => {stopRecording(true); if ('speechSynthe
 
 async function initialize() {
   setBusy(true);
-  try {catalog = (await api('/api/lessons',{auth:false})).lessons; renderCatalog();} catch {}
+  await refreshCatalog();
   try {
     const stored = localStorage.getItem(storageKey);
     if (stored) {
@@ -461,10 +463,35 @@ async function initialize() {
   await newSession(selectedLesson,false);
 }
 
+async function refreshCatalog() {
+  if (catalogRequest) return catalogRequest;
+  $('#refresh-catalog').disabled = true;
+  $('#catalog-status').textContent = 'Checking for experiments…';
+  catalogRequest = (async()=>{
+    try {
+      const result = await api('/api/lessons',{auth:false});
+      if (!Array.isArray(result.lessons) || !result.lessons.length) throw new Error('Empty catalog');
+      catalog = result.lessons; catalogUpdated = Date.now(); renderCatalog();
+      $('#catalog-status').textContent = 'Experiments are up to date.';
+    } catch {
+      $('#catalog-status').textContent = catalog.length ? 'Could not refresh. Your loaded experiments and current answer are kept. Try again.' : 'Experiments could not load. Check your connection and press Refresh experiments.';
+      if (!catalog.length) $('#lesson-grid').textContent = 'Waiting for the experiment list…';
+    } finally {$('#refresh-catalog').disabled=false;catalogRequest=null;}
+  })();
+  return catalogRequest;
+}
+
+$('#refresh-catalog').onclick = refreshCatalog;
+document.addEventListener('visibilitychange',()=>{
+  if (document.visibilityState === 'visible' && Date.now()-catalogUpdated > 30000) refreshCatalog();
+});
+
 function renderCatalog() {
   if (!catalog.length) return;
   const marks = ['↗','↺','⌁','⊞'];
   const visible = catalog.filter(lesson => selectedLanguage === 'all' || (lesson.languageId || 'python') === selectedLanguage);
+  const languageName = selectedLanguage === 'all' ? '' : `${visible[0]?.language || selectedLanguage} `;
+  $('#catalog-count').textContent = `${visible.length} ${languageName}experiment${visible.length === 1 ? '' : 's'}`;
   $('#lesson-grid').innerHTML = visible.map((lesson,index) => {
     const completed = journal.filter(item => item.lessonId === lesson.id);
     const latest = completed.at(-1);

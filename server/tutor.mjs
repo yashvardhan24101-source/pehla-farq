@@ -175,11 +175,11 @@ const units = {
     reflection:'Which single change to the function parameter would let it change the caller’s vector?'
   },
   'teach-coach':{
-    languageId:'javascript',title:'Teach the coach',description:'Catch a confident explanation. Prove your correction.',
+    languageId:'javascript',title:'Teach the coach',description:'The coach gets JavaScript wrong. Correct it by voice.',
     concept:'Const bindings and mutation',intervention:'Try reassignment with let',kind:'reverse-viva',
     challenge:'“const freezes the array, so queue.push("B") must fail.”',
     question:'Your turn to teach. The practice coach claims const freezes this array. What actually prints, and why? Explain the rule you would teach the coach.',
-    reasonQuestion:'Explain whether const fixes the variable binding or freezes the contents of the array. Give the printed count as well.',
+    reasonQuestion:'Why can push still change the array’s contents? Explain the difference between the variable binding and the existing array.',
     askTransfer:'New case: the code tries to replace a const array and catches the error. What length prints in catch, and why?',
     transferReasonQuestion:'Does const allow the variable to be assigned a different array?',
     reasons:{mutable:'const fixes the binding but allows the existing array to mutate',frozen:'const freezes the array contents',
@@ -272,11 +272,11 @@ function unitReason(id, text, transfer) {
     const allowsReassign = deniesRestriction || /(?:allows?|can) (?:be )?reassign|binding (?:can )?change/u.test(text);
     const frozen = /freez|frozen|immutable|cannot mutat|cant mutat|doesnt allow.*mutat|mutat\w* (?:nahi|nahin|नहीं)/u.test(text);
     const deniesFrozen = /(?:not|never|isnt|doesnt|does not|no) (?:make (?:it |the array )?)?(?:freez|frozen|immutable)|(?:freeze|frozen) (?:nahi|nahin|नहीं)/u.test(text);
-    const mutable = /mutat|contents? (?:can |may )?change|array (?:can |may )?change|push (?:is )?(?:allowed|works)|push kar|बदल सकता/u.test(text);
+    const mutable = /mutat|contents? (?:can |may )?change|(?:push|pushing) changes? (?:the )?(?:array|contents?|elements?)|changes? (?:the )?contents?|array (?:can |may )?change|push (?:is )?(?:allowed|works)|push kar|बदल सकता/u.test(text);
     if (deniesReassign && allowsReassign) return 'unclear';
     if (transfer) return deniesReassign ? 'fixed' : allowsReassign ? 'replace' : 'unclear';
     if (frozen && !deniesFrozen) return mutable && /allows? mutat|can mutat/u.test(text) ? 'unclear' : 'frozen';
-    if (mutable || deniesFrozen || deniesReassign) return 'mutable';
+    if (mutable || deniesFrozen) return 'mutable';
     return 'unclear';
   }
   if (id === 'js-references' || id === 'cpp-values') {

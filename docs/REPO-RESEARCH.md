@@ -28,6 +28,12 @@ This direction draws on [HypoCompass](https://arxiv.org/abs/2310.05292), which s
 
 ## What most strengthens the submission next
 
+### Student and teacher review follow-up
+
+Inspection of the user's existing browser tab confirmed that it still displayed the older seven-card document. Refreshing that same tab loaded all eight cards. The app now shows the filtered experiment count, offers an explicit catalog refresh with visible failure handling, and refreshes the catalog when a tab becomes visible again after 30 seconds. It keeps the current answer and session during catalog refresh.
+
+The teacher critique reproduced an over-generous check: merely stating that const cannot be reassigned had received full reasoning credit for a push question. The tutor now asks why push can change the existing array, and accepts the beginner wording “push changes the contents but the variable still points to the same array.” A regression test covers both behaviors. The comparison note names both edited lines so the change from const to let is distinguished from the change from push to assignment.
+
 1. Run five first-year students through the same lesson. With consent, record task completion, clarification turns, transcript corrections, and fresh-challenge correctness. Report the small sample and failures honestly.
 2. Record a real voice demo including one mistaken explanation, one correction, the checkpoint, the spoken code change, and the fresh example. Show actual Wispr Flow use during development as required by the event instructions.
 3. Verify the hosted audience before submitting a judge-facing URL. The current Sites demo retains owner-private access. Deploy the public repository to a host the judges can reach or explicitly change its audience.
