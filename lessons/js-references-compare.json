@@ -1,0 +1,93 @@
+{
+  "id": "js-references-compare",
+  "title": "JavaScript spread copy",
+  "source": "const cart = [1];\nconst backup = [...cart];\nbackup.push(2);\nconsole.log(cart.length);",
+  "prompts": {
+    "en": "How many items are in cart after the push, and why?",
+    "hinglish": "Push ke baad cart mein kitne items honge, aur kyun?"
+  },
+  "checkpoints": [
+    {
+      "line": 3,
+      "variable": "cart",
+      "expected": [
+        1
+      ]
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "array-assignment-copies",
+      "reason": "Assigning an array to another variable creates a separate array."
+    }
+  ],
+  "output": "1",
+  "trace": [
+    {
+      "line": 1,
+      "source": "const cart = [1];",
+      "variables": {
+        "cart": "list1"
+      },
+      "objects": {
+        "list1": [
+          1
+        ]
+      },
+      "output": ""
+    },
+    {
+      "line": 2,
+      "source": "const backup = [...cart];",
+      "variables": {
+        "cart": "list1",
+        "backup": "list2"
+      },
+      "objects": {
+        "list1": [
+          1
+        ],
+        "list2": [
+          1
+        ]
+      },
+      "output": ""
+    },
+    {
+      "line": 3,
+      "source": "backup.push(2);",
+      "variables": {
+        "cart": "list1",
+        "backup": "list2"
+      },
+      "objects": {
+        "list1": [
+          1
+        ],
+        "list2": [
+          1,
+          2
+        ]
+      },
+      "output": ""
+    },
+    {
+      "line": 4,
+      "source": "console.log(cart.length);",
+      "variables": {
+        "cart": "list1",
+        "backup": "list2"
+      },
+      "objects": {
+        "list1": [
+          1
+        ],
+        "list2": [
+          1,
+          2
+        ]
+      },
+      "output": "1"
+    }
+  ]
+}

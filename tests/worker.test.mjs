@@ -39,13 +39,17 @@ test('Worker D1 adapter serves assets, authenticates sessions, persists lesson a
     assert.match(await page.text(),/Pehla Farq/);
     const catalog=await send('/api/lessons');
     assert.equal(catalog.status,200);
-    assert.deepEqual(catalog.data.lessons.map(lesson=>lesson.id).sort(),['alias','loops','nested','range']);
+    assert.deepEqual(catalog.data.lessons.map(lesson=>lesson.id).sort(),[
+      'alias','cpp-values','css-box','js-references','loops','nested','range'
+    ]);
+    assert.equal(catalog.data.lessons.find(lesson=>lesson.id==='js-references').languageId,'javascript');
     assert.equal((await send('/api/sessions',{lessonId:'unknown'})).status,400);
-    const other=await send('/api/sessions',{lessonId:'nested'});
+    const other=await send('/api/sessions',{lessonId:'js-references'});
     assert.equal(other.status,201);
-    assert.equal(other.data.lessonId,'nested');
+    assert.equal(other.data.lessonId,'js-references');
+    assert.equal(other.data.languageId,'javascript');
     const restored=await send('/api/sessions/'+other.data.id,undefined,other.data.token);
-    assert.equal(restored.data.lessonId,'nested');
+    assert.equal(restored.data.lessonId,'js-references');
     assert.equal(restored.data.trace,null);
     const created=await send('/api/sessions',{});
     assert.equal(created.status,201);

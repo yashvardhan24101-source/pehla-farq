@@ -1,0 +1,43 @@
+{
+  "id": "css-box",
+  "title": "The overflowing card",
+  "language": "css",
+  "source": ".card {\n  width: 200px;\n  padding: 20px;\n  border: 10px solid #7954ad;\n  box-sizing: content-box;\n}",
+  "prompts": {
+    "en": "What is the outside width of this card, and why?",
+    "hinglish": "Card ki bahar ki width kitni hogi, aur kyun?"
+  },
+  "checkpoints": [
+    {
+      "line": 5,
+      "variable": "outerWidth",
+      "expected": 260
+    }
+  ],
+  "output": "260",
+  "trace": [
+    {
+      "line": 5,
+      "source": "  box-sizing: content-box;",
+      "variables": {},
+      "objects": {},
+      "scalars": {
+        "contentWidth": 200,
+        "outerWidth": 260
+      },
+      "render": {
+        "width": 200,
+        "padding": 20,
+        "border": 10,
+        "boxSizing": "content-box",
+        "outerWidth": 260,
+        "contentWidth": 200
+      },
+      "output": "260"
+    }
+  ],
+  "verification": {
+    "engine": "CSS box model; live browser preview independently measures getBoundingClientRect().width",
+    "expected": 260
+  }
+}

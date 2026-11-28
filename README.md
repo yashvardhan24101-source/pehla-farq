@@ -1,6 +1,14 @@
 # Pehla Farq
 
-A Python practice lab for beginners who think aloud in English or Hinglish. Choose a lesson, explain a prediction, confirm what the coach heard, and inspect a replay from Python. A spoken code change lets you test your explanation before trying a fresh example.
+A coding practice lab for beginners who think aloud in English or Hinglish. Choose Python, JavaScript, C++, or CSS, explain a prediction, confirm what the coach heard, and inspect verified execution or browser geometry. A spoken code change lets you test your explanation before trying a fresh example.
+
+## Languages and speech input
+
+The catalog contains seven complete lesson flows. The original four Python exercises cover references, loop resets, range boundaries, and nested copies. JavaScript explores array references and spread copies. C++ explores vector values, references, and pass-by-value function parameters. CSS explores content-box and border-box sizing, with a live browser measurement.
+
+Choose **Browser microphone** for browser speech recognition or **Wispr Flow dictation** to focus the same answer box for the installed Flow app. Use your configured Flow shortcut, review the dictated words, and send. For Roman-script Hindi and English, select Hinglish in Flow. This route uses the user's installed dictation application and requires no Wispr account credentials or API secrets in the website. It does not expose a Wispr transcription API or automatically detect a signed-in Flow account.
+
+The hackathon dashboard asks builders to use Wispr Flow while developing and make the end-user task work by speech. Record actual Flow use when documenting your build. These instructions describe the supported dictation path; automated tests use text transcripts.
 
 ## Run with Docker
 
@@ -30,6 +38,9 @@ Open [localhost:3000](http://localhost:3000/). The default database is `data/ses
 | The missing readings | Where a loop loses earlier readings | “Move the reset outside the loop” |
 | Which benches get a visit? | Where a `range` stops | “Include the stop” |
 | The backup changed | Why two outer lists can share an inner row | “Copy each row” |
+| A growing array · JavaScript | Assignment shares an array while spread copies its elements | “Make a spread copy” |
+| A vector backup · C++ | Vector assignment copies a value while a reference shares it | “Use a reference” |
+| The overflowing card · CSS | Padding and borders affect the outside width | “Switch to border-box” |
 
 **Guided lab** lets you work at your own pace. **Viva practice** displays a 60-second countdown during the prediction and fresh challenge. When the clock runs out, you can keep thinking. Elapsed time does not affect the result.
 
@@ -53,7 +64,7 @@ The active session uses a separate server-side record. The browser saves a beare
 
 ## How the prototype works
 
-- **Execution.** Each of the four lessons includes an initial program, a comparison program and a fresh challenge. The twelve JSON files contain snapshots from actual CPython execution. Frames capture the executed line, variable values, list identities, and printed output.
+- **Execution.** Each of the seven lessons includes an initial program, a comparison program and a fresh challenge. Python, JavaScript, and C++ snapshots come from their native runtimes. Frames capture executed lines, values, object identities, and printed output. CSS fixtures contain box-model calculations with a separately measured browser preview. Display scaling may round CSS borders to device pixels.
 - **Reasoning.** The server interprets short answers with a lesson-specific set of number, correction, and reasoning patterns. It asks for clarification when the expected claim cannot be extracted and requests confirmation before showing the trace. Free-form explanations outside this vocabulary may need rephrasing.
 - **Storage and hosting.** The Node server uses SQLite. The alternate hosted worker uses a D1 database binding and the same lesson logic. Request IDs and version numbers keep network retries from advancing a session twice. Microphone, dictation, and keyboard input share the same tutoring flow.
 
@@ -63,12 +74,22 @@ The active session uses a separate server-side record. The browser saves a beare
 npm test
 ```
 
-The test command builds the hosted worker bundle, then runs the Node API and worker adapter tests. They exercise the four-lesson catalog, confirmation and corrections, fresh exercises, session isolation and retry behavior. The Node tests start their own server and temporary database. Worker tests use an in-memory SQLite adapter for the D1 interface. Browser microphone quality requires testing with an actual device and speaker.
+The test command builds the hosted worker bundle, then runs the Node API and worker adapter tests. They exercise the seven-lesson catalog across four languages, confirmation and corrections, fresh exercises, session isolation and retry behavior. The Node tests start their own server and temporary database. Worker tests use an in-memory SQLite adapter for the D1 interface. Browser microphone and installed Wispr Flow dictation quality require testing with an actual device and speaker.
 
 To rebuild the lesson snapshots after changing a curated exercise, run:
 
 ```sh
 python tools/generate_traces.py
 ```
+
+For the additional language fixtures, use the native runtimes during development.
+
+```sh
+node tools/generate_js_traces.mjs
+python tools/generate_cpp_traces.py --compiler g++
+node tools/generate_css_fixtures.mjs
+```
+
+The JavaScript generator executes the fixed snippets in Node.js. The C++ generator compiles and runs instrumented examples using a local C++17 compiler, including object identity assertions. The CSS generator records box-model expectations, and the UI independently measures its rendered previews using `getBoundingClientRect`. Generated snapshots are bundled, so the deployed server and Docker image need only Node.js.
 
 The generator executes the fixed examples, validates their expected printed output and checkpoints, and rewrites the bundled JSON files. The deployed server reads these snapshots directly. No end-user code execution is required.

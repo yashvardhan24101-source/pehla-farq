@@ -1,0 +1,104 @@
+{
+  "id": "js-references-transfer",
+  "title": "An array passed to a function",
+  "source": "const scores = [6, 8];\nfunction addScore(items) {\n  items.push(10);\n}\naddScore(scores);\nconsole.log(scores.length);",
+  "prompts": {
+    "en": "What prints after calling addScore, and why?",
+    "hinglish": "addScore call ke baad kya print hoga, aur kyun?"
+  },
+  "checkpoints": [
+    {
+      "line": 3,
+      "variable": "scores",
+      "expected": [
+        6,
+        8,
+        10
+      ]
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "parameter-copies-array",
+      "reason": "Passing an array into a function copies its items."
+    }
+  ],
+  "output": "3",
+  "trace": [
+    {
+      "line": 1,
+      "source": "const scores = [6, 8];",
+      "variables": {
+        "scores": "list1"
+      },
+      "objects": {
+        "list1": [
+          6,
+          8
+        ]
+      },
+      "output": ""
+    },
+    {
+      "line": 2,
+      "source": "function addScore(items) {",
+      "variables": {
+        "scores": "list1",
+        "items": "list1"
+      },
+      "objects": {
+        "list1": [
+          6,
+          8
+        ]
+      },
+      "output": ""
+    },
+    {
+      "line": 3,
+      "source": "  items.push(10);",
+      "variables": {
+        "scores": "list1",
+        "items": "list1"
+      },
+      "objects": {
+        "list1": [
+          6,
+          8,
+          10
+        ]
+      },
+      "output": ""
+    },
+    {
+      "line": 5,
+      "source": "addScore(scores);",
+      "variables": {
+        "scores": "list1"
+      },
+      "objects": {
+        "list1": [
+          6,
+          8,
+          10
+        ]
+      },
+      "output": ""
+    },
+    {
+      "line": 6,
+      "source": "console.log(scores.length);",
+      "variables": {
+        "scores": "list1"
+      },
+      "objects": {
+        "list1": [
+          6,
+          8,
+          10
+        ]
+      },
+      "output": "3"
+    }
+  ]
+}

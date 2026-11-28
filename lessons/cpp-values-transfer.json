@@ -1,0 +1,100 @@
+{
+  "id": "cpp-values-transfer",
+  "title": "Adding a score inside a function",
+  "language": "cpp",
+  "source": "#include <iostream>\n#include <vector>\nvoid add(std::vector<int> values) {\n    values.push_back(9);\n}\nint main() {\n    std::vector<int> scores{6, 8};\n    add(scores);\n    std::cout << scores.size();\n}",
+  "prompts": {
+    "en": "What size prints? Explain what passing scores into add does to the caller's vector.",
+    "hinglish": "Kya size print hoga? Scores ko add mein pass karne par caller ke vector par kya asar hoga?"
+  },
+  "checkpoints": [
+    {
+      "line": 4,
+      "variable": "values",
+      "expected": [
+        6,
+        8,
+        9
+      ]
+    },
+    {
+      "line": 8,
+      "variable": "scores",
+      "expected": [
+        6,
+        8
+      ]
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "value-parameter-aliases",
+      "reason": "Adding to the vector parameter also grows the caller's vector."
+    }
+  ],
+  "output": "2",
+  "trace": [
+    {
+      "line": 7,
+      "source": "    std::vector<int> scores{6, 8};",
+      "variables": {
+        "scores": "list1"
+      },
+      "objects": {
+        "list1": [
+          6,
+          8
+        ]
+      },
+      "output": ""
+    },
+    {
+      "line": 4,
+      "source": "    values.push_back(9);",
+      "variables": {
+        "scores": "list1",
+        "values": "list2"
+      },
+      "objects": {
+        "list1": [
+          6,
+          8
+        ],
+        "list2": [
+          6,
+          8,
+          9
+        ]
+      },
+      "output": ""
+    },
+    {
+      "line": 8,
+      "source": "    add(scores);",
+      "variables": {
+        "scores": "list1"
+      },
+      "objects": {
+        "list1": [
+          6,
+          8
+        ]
+      },
+      "output": ""
+    },
+    {
+      "line": 9,
+      "source": "    std::cout << scores.size();",
+      "variables": {
+        "scores": "list1"
+      },
+      "objects": {
+        "list1": [
+          6,
+          8
+        ]
+      },
+      "output": "2"
+    }
+  ]
+}

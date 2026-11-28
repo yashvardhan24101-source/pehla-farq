@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f4f0">
-  <meta name="description" content="Explain your Python prediction aloud. Explore what happens, change the code, and try a fresh example.">
+  <meta name="description" content="Think aloud in Python, JavaScript, C++ and CSS. Predict, explain, compare an experiment, and try a fresh challenge.">
   <title>Pehla Farq — Think out loud</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -17,15 +17,16 @@
   <nav aria-label="Lesson tools"><button id="journal-button" class="plain">My thinking journal <span id="journal-count">0</span></button><button id="sound" class="plain" aria-pressed="false">◖ Read prompts aloud</button><button id="restart" class="outline">Restart lesson <span>↗</span></button></nav>
 </header>
 <main>
-  <section class="intro"><div><p class="eyebrow">THE PYTHON THINKING LAB</p><h1>Make your thinking<br><span>visible.</span></h1><p class="intro-copy">Speak your prediction. See where it breaks.<br>Change the code. Prove it to yourself.</p></div><div class="lesson-note"><span class="note-symbol">✳</span><div><strong>From “it runs” to “I get it.”</strong><p>Four experiments for your first Python lab.<br>Your explanation sets the next question.</p></div></div></section>
+  <section class="intro"><div><p class="eyebrow">THE CODING THINKING LAB</p><h1>Make your thinking<br><span>visible.</span></h1><p class="intro-copy">Speak your prediction. See where it breaks.<br>Change the code. Prove it to yourself.</p></div><div class="lesson-note"><span class="note-symbol">✳</span><div><strong>From “it runs” to “I get it.”</strong><p>Python · JavaScript · C++ · CSS<br>Your explanation sets the next question.</p></div></div></section>
+  <div id="language-filters" class="language-filters" role="group" aria-label="Coding language"><button data-language="all" aria-pressed="true">All languages</button><button data-language="python" aria-pressed="false">Python</button><button data-language="javascript" aria-pressed="false">JavaScript</button><button data-language="cpp" aria-pressed="false">C++</button><button data-language="css" aria-pressed="false">CSS</button></div>
   <section class="lab-chooser" aria-labelledby="choose-heading"><div class="chooser-head"><div><h2 id="choose-heading">Pick a little mystery.</h2><p>One idea at a time. Finish with a fresh challenge.</p></div><button id="surprise" class="outline">Surprise me ↗</button></div><div id="lesson-grid" class="lesson-grid"><p>Loading experiments…</p></div></section>
   <div class="lab-mode"><div class="mode-tabs" role="group" aria-label="Practice mode"><button id="guided-mode" aria-pressed="true">Guided lab</button><button id="viva-mode" aria-pressed="false">Viva practice <span>60s to think</span></button></div><p id="mode-note">Take your time. Explore every line.</p></div>
   <div class="workspace-heading"><div><span class="status-dot"></span><h2 id="lesson-name">Your experiment</h2><span id="viva-clock" hidden>01:00</span></div><span id="save-status" role="status">Starting your session…</span></div>
-  <section class="workspace" aria-label="Interactive Python lesson">
+  <section class="workspace" aria-label="Interactive coding lesson">
     <div class="code-side">
-      <div class="pane-head"><span><span class="file-dot"></span><span id="file-name">cart_backup.py</span></span><span class="language-tag">Python</span></div>
+      <div class="pane-head"><span><span class="file-dot"></span><span id="file-name">cart_backup.py</span></span><span id="code-language" class="language-tag">Python</span></div>
       <div id="change-note" class="change-note" hidden></div>
-      <div id="code" class="code" aria-label="Python lesson code"></div>
+      <div id="code" class="code" aria-label="Lesson code"></div>
       <div class="code-bottom"><span>↳ Read the code before you run it.</span><span id="line-label">4 lines</span></div>
       <div id="replay" class="replay" hidden>
         <div class="replay-title"><strong>Follow the references</strong><span id="step-label"></span></div>
@@ -41,6 +42,8 @@
       <ol class="progress" aria-label="Lesson progress"><li data-phase="predict" class="active">Predict</li><li data-phase="replay">Explore</li><li data-phase="transfer">Try again</li></ol>
       <div id="conversation" class="conversation" aria-live="polite"></div>
       <div id="claim" class="claim" hidden></div>
+      <div id="speech-input-modes" class="speech-input-modes" role="group" aria-label="Speech input"><button data-input="browser" aria-pressed="true">Browser microphone</button><button data-input="flow" aria-pressed="false">Wispr Flow dictation</button></div>
+      <p id="flow-guide" class="flow-guide" hidden>Focus the answer box, use your configured Wispr Flow shortcut, and speak. Review the words, then press Send. Choose Hinglish in Flow for Hindi in Latin letters.</p>
       <div class="voice-toolbar"><label><input type="checkbox" id="voice-autosend">Send after a short pause</label><button type="button" id="repeat-prompt" class="plain">↺ Hear this question</button></div>
       <form id="answer-form" class="answer-form">
         <label for="answer">Your prediction &amp; why</label>

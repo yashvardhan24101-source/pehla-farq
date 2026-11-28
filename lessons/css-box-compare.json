@@ -1,0 +1,43 @@
+{
+  "id": "css-box-compare",
+  "title": "A card with border-box",
+  "language": "css",
+  "source": ".card {\n  width: 200px;\n  padding: 20px;\n  border: 10px solid #7954ad;\n  box-sizing: border-box;\n}",
+  "prompts": {
+    "en": "What is the outside width of this card, and why?",
+    "hinglish": "Card ki bahar ki width kitni hogi, aur kyun?"
+  },
+  "checkpoints": [
+    {
+      "line": 5,
+      "variable": "outerWidth",
+      "expected": 200
+    }
+  ],
+  "output": "200",
+  "trace": [
+    {
+      "line": 5,
+      "source": "  box-sizing: border-box;",
+      "variables": {},
+      "objects": {},
+      "scalars": {
+        "contentWidth": 140,
+        "outerWidth": 200
+      },
+      "render": {
+        "width": 200,
+        "padding": 20,
+        "border": 10,
+        "boxSizing": "border-box",
+        "outerWidth": 200,
+        "contentWidth": 140
+      },
+      "output": "200"
+    }
+  ],
+  "verification": {
+    "engine": "CSS box model; live browser preview independently measures getBoundingClientRect().width",
+    "expected": 200
+  }
+}

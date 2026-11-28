@@ -1,0 +1,94 @@
+{
+  "id": "cpp-values",
+  "title": "Cart backup in C++",
+  "language": "cpp",
+  "source": "#include <iostream>\n#include <vector>\nint main() {\n    std::vector<int> cart{1};\n    auto backup = cart;\n    backup.push_back(2);\n    std::cout << cart.size();\n}",
+  "prompts": {
+    "en": "What size prints? After line 6, how many items are in cart, and why?",
+    "hinglish": "Kya print hoga? Line 6 ke baad cart mein kitne items honge, aur kyun?"
+  },
+  "checkpoints": [
+    {
+      "line": 6,
+      "variable": "cart",
+      "expected": [
+        1
+      ]
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "vector-assignment-shares",
+      "reason": "The two names refer to the same vector."
+    }
+  ],
+  "output": "1",
+  "trace": [
+    {
+      "line": 4,
+      "source": "    std::vector<int> cart{1};",
+      "variables": {
+        "cart": "list1"
+      },
+      "objects": {
+        "list1": [
+          1
+        ]
+      },
+      "output": ""
+    },
+    {
+      "line": 5,
+      "source": "    auto backup = cart;",
+      "variables": {
+        "cart": "list1",
+        "backup": "list2"
+      },
+      "objects": {
+        "list1": [
+          1
+        ],
+        "list2": [
+          1
+        ]
+      },
+      "output": ""
+    },
+    {
+      "line": 6,
+      "source": "    backup.push_back(2);",
+      "variables": {
+        "cart": "list1",
+        "backup": "list2"
+      },
+      "objects": {
+        "list1": [
+          1
+        ],
+        "list2": [
+          1,
+          2
+        ]
+      },
+      "output": ""
+    },
+    {
+      "line": 7,
+      "source": "    std::cout << cart.size();",
+      "variables": {
+        "cart": "list1",
+        "backup": "list2"
+      },
+      "objects": {
+        "list1": [
+          1
+        ],
+        "list2": [
+          1,
+          2
+        ]
+      },
+      "output": "1"
+    }
+  ]
+}

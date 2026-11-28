@@ -4,7 +4,10 @@ const numerals = new Map(Object.entries({
   four: 4, chaar: 4, चार: 4, five: 5, paanch: 5, पाँच: 5, पांच: 5,
   six: 6, chhe: 6, छह: 6, seven: 7, saat: 7, सात: 7,
   eight: 8, aath: 8, आठ: 8, nine: 9, nau: 9, नौ: 9,
-  ten: 10, das: 10, दस: 10
+  ten: 10, das: 10, दस: 10,
+  eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,
+  eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,
+  eighty:80,ninety:90,bees:20,बीस:20,साठ:60
 }));
 
 function normalize(text) {
@@ -15,7 +18,14 @@ function normalize(text) {
 
 function numbersIn(text) {
   // An English "do" in "I do think" is different from the Hindi count "do".
-  const words = text.replace(/\bi do (think|believe|expect|know)\b/g, 'i $1').split(/\s+/);
+  const input = text.replace(/\bi do (think|believe|expect|know)\b/g, 'i $1').replace(/(\d+)px\b/g,'$1');
+  const amounts = input.replace(/([\p{L}]+|[1-9])\s+(?:hundred|sau|सौ)(?:\s+(?:and\s+)?(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|साठ)(?:\s+(one|two|three|four|five|six|seven|eight|nine))?)?/gu,
+    (phrase,hundreds,tens,ones) => {
+      const multiplier = numerals.get(hundreds) ?? Number(hundreds);
+      if (!Number.isInteger(multiplier) || multiplier < 1 || multiplier > 9) return phrase;
+      return String(multiplier * 100 + (numerals.get(tens) ?? 0) + (numerals.get(ones) ?? 0));
+    });
+  const words = amounts.split(/\s+/);
   return words.flatMap(word => {
     if (/^\d{1,4}$/.test(word)) return [Number(word)];
     return numerals.has(word) ? [numerals.get(word)] : [];
@@ -137,16 +147,59 @@ const units = {
     before:'shared_inner',after:'outer_replacement',contrast:'Copy each row too. Appending to the backup row now leaves the original row alone.',
     reviewNote:'Distinguish changing a shared row from replacing a slot in an independently copied outer list.',
     reflection:'What would change if you appended to a shared row instead of replacing that row?'
+  },
+  'js-references':{
+    languageId:'javascript',title:'A growing array',description:'Follow an array through assignment and a push.',
+    concept:'Array references',intervention:'Make a spread copy',
+    question:'After backup.push(2), what length does cart have, and why?',
+    reasonQuestion:'When backup is assigned, is there one array or a second array?',
+    askTransfer:'After the function call, what is the length of scores, and why?',
+    transferReasonQuestion:'Does calling push on the parameter change the array seen by the caller?',
+    reasons:{shared:'both names refer to the same array',copy:'the assignment or function call copies the array',
+      local:'a push on the parameter affects only a local array'},
+    before:'shared',after:'shared',contrast:'The spread expression builds a second array. Pushing into backup now changes only backup.',
+    reviewNote:'JavaScript passes an array reference by value. A function can mutate the referenced array.',
+    reflection:'How would the result change if the function reassigned its parameter to a fresh array?'
+  },
+  'cpp-values':{
+    languageId:'cpp',title:'A vector backup',description:'Track a vector through assignment and a function call.',
+    concept:'Values and references',intervention:'Bind a reference',
+    question:'After push_back, what size does cart print, and why?',
+    reasonQuestion:'Did the declaration create a new vector or a reference to the existing vector?',
+    askTransfer:'After add(scores), what size does the caller print, and why?',
+    transferReasonQuestion:'What happens to a vector passed to a parameter declared by value?',
+    reasons:{value:'the new vector contains a copy of the original elements',reference:'the declaration refers to the same vector',
+      parameter_copy:'the function parameter receives its own vector by value'},
+    before:'value',after:'parameter_copy',contrast:'Adding & binds backup to cart. The push_back is now visible through either name.',
+    reviewNote:'Read the declared type at the binding or function boundary. A vector value owns its elements, while a reference names an existing vector.',
+    reflection:'Which single change to the function parameter would let it change the caller’s vector?'
+  },
+  'css-box':{
+    languageId:'css',title:'The overflowing card',description:'Measure a card as its sizing rule changes.',
+    concept:'The CSS box model',intervention:'Switch to border-box',
+    question:'How wide is the outside of this card in pixels, and why?',
+    reasonQuestion:'What does the width rule measure, and where do the left and right padding and borders go?',
+    askTransfer:'With these new values, how wide is the outside of the card, and why?',
+    transferReasonQuestion:'Are padding and borders included in the declared width for this sizing rule?',
+    reasons:{content:'padding and borders add to the declared content width',border:'the declared width includes padding and borders',
+      width_only:'only the width declaration matters for every box'},
+    before:'content',after:'border',contrast:'Border-box puts both borders and both padding areas inside the declared width.',
+    reviewNote:'Read box-sizing before adding dimensions. Measure the border box across both sides.',
+    reflection:'If padding grows while border-box width stays fixed, what happens to the content width?'
   }
 };
 
-export const lessonCatalog = Object.entries(units).map(([id,{title,description,concept,intervention}]) =>
-  ({id,title,description,concept,intervention}));
+const languages = {
+  python:{language:'Python',extension:'py'},javascript:{language:'JavaScript',extension:'js'},
+  cpp:{language:'C++',extension:'cpp'},css:{language:'CSS',extension:'css'}
+};
+export const lessonCatalog = Object.entries(units).map(([id,{title,description,concept,intervention,languageId='python'}]) =>
+  ({id,title,description,concept,intervention,languageId,...languages[languageId]}));
 
 export function withLessonMetadata(state) {
   const lessonId = state.lessonId ?? 'alias';
-  const {title,concept,intervention} = units[lessonId];
-  return {lessonId,title,concept,intervention,...state};
+  const {title,concept,intervention,languageId='python'} = units[lessonId];
+  return {...state,lessonId,title,concept,intervention,languageId,...languages[languageId]};
 }
 
 export function createLesson(lessons,lessonId = 'alias') {
@@ -199,6 +252,42 @@ function transferReply(state, raw) {
 // of possible explanations to confirm. Unrecognized speech requests another
 // explanation rather than awarding a score based on keywords alone.
 function unitReason(id, text, transfer) {
+  if (id === 'js-references' || id === 'cpp-values') {
+    const shared = /\b(?:alias|shared?|sharing|reference|same (?:array|vector|object|memory)|ek hi|same hi|dono same)\b|एक ही|साझा/u.test(text);
+    const copied = /\b(?:copy|copies|copied|separate|independent|own (?:vector|array)|by value|alag)\b|अलग|कॉपी/u.test(text);
+    const noCopy = /\b(?:not|never|isnt|doesnt|no) (?:a |make a |create a |an? independent )?(?:new |separate )?cop|(?:copy|कॉपी) (?:nahi|nahin|nhi|नहीं)/u.test(text);
+    const noShare = /\b(?:not|never|isnt|doesnt|no) (?:a |the )?(?:reference|share|same)|(?:same|shared|reference) (?:nahi|nahin|nhi|नहीं)/u.test(text);
+    if (noCopy && noShare) return 'unclear';
+    if (id === 'js-references') {
+      // A copied *reference* still points to the same array.
+      if (noShare) return 'copy';
+      if (noCopy || /cop(?:y|ying|ies|ied) (?:of )?(?:the |a |an? array )?reference|reference (?:is )?(?:passed by value|copied)/u.test(text)) return 'shared';
+      if (shared && copied) return 'unclear';
+      if (shared) return 'shared';
+      if (copied) return 'copy';
+      if (/only (?:the )?(?:local|parameter|backup)|sirf backup/u.test(text)) return 'local';
+    } else {
+      if (noCopy) return 'reference';
+      if (noShare) return transfer ? 'parameter_copy' : 'value';
+      if (shared && copied) return 'unclear';
+      if (shared) return 'reference';
+      if (copied) return transfer ? 'parameter_copy' : 'value';
+    }
+    return 'unclear';
+  }
+  if (id === 'css-box') {
+    const padding = /padding|पैडिंग/u.test(text);
+    const border = /border|बॉर्डर/u.test(text);
+    const outside = /(?:does not|doesnt|not|never) includ|exclud|in addition|\badd(?:ed|s)?\b|extra|outside|on top|bahar|जोड़|बाहर/u.test(text);
+    const inside = /includ|inside|already (?:counts|contains)|within|andar|शामिल|अंदर/u.test(text);
+    if (padding && border && outside && /(?:does not|doesnt|never|not) includ/.test(text)) return 'content';
+    if (padding && border && inside && /(?:not|never) add|no extra|doesnt add/.test(text)) return 'border';
+    if (padding && border && outside && inside) return 'unclear';
+    if (padding && border && outside) return 'content';
+    if (padding && border && inside) return 'border';
+    if (/only (?:the )?(?:declared )?width|sirf width/u.test(text)) return 'width_only';
+    return 'unclear';
+  }
   if (id === 'loops') {
     if (/doesnt reset|does not reset|never reset|not reset|reset (?:nahi|nahin|nhi)|doesn.t start fresh/u.test(text)) return 'carry';
     if (/reset|start(?:s)? (?:again|fresh|at zero|at 0|from scratch)|cleared|reinitial|empty (?:list|each)|only (?:the )?last|only (?:the )?final|har baar.*(?:khali|zero|shuru|dobara|dubara|nayi)|har iteration.*(?:zero|khali|nayi)|खाली|हर बार.*(?:शून्य|नई)/u.test(text)) return 'reset';
@@ -247,12 +336,34 @@ function numericLessonReply(state, raw, transfer) {
 }
 
 function targetValue(lesson) {
-  const printed = JSON.parse(lesson.output);
+  const raw = String(lesson.output).trim();
+  if (/^\d+(?:\.\d+)?\s*px$/i.test(raw)) return parseFloat(raw);
+  const printed = JSON.parse(raw);
   return Array.isArray(printed) ? printed.length : printed;
 }
 
 function lessonEvidence(lesson,id,reasonCorrect) {
   const trace = frames(lesson);
+  if (id === 'cpp-values' || id === 'js-references') {
+    const bindingIndex = trace.findIndex(frame => frame.names?.backup);
+    const checkpoint = lesson.checkpoints.find(point => point.variable === 'cart');
+    const observedIndex = trace.findIndex(frame => frame.line === checkpoint.line);
+    const index = reasonCorrect ? observedIndex : bindingIndex;
+    const binding = trace[bindingIndex];
+    const observed = trace[observedIndex];
+    const shared = binding.names.cart === binding.names.backup;
+    const fact = shared
+      ? 'Both names point to one array. Pushing into backup changes the array that cart sees.'
+      : 'This declaration constructs a second vector. The push_back changes the backup vector.';
+    return {focusIndex:index,line:trace[index].line,variable:'cart',shared,observed:observed.objects[observed.names.cart],
+      bindingLine:binding.line,observationLine:observed.line,fact};
+  }
+  if (id === 'css-box') {
+    const rule = trace.findIndex(frame => /box-sizing/i.test(frame.source));
+    const index = rule < 0 ? trace.length-1 : rule;
+    return {focusIndex:index,line:trace[index].line,variable:'outerWidth',observed:targetValue(lesson),
+      fact:'The width sets the content area. The measured border box also contains padding and borders on both sides.'};
+  }
   if (reasonCorrect && id !== 'range') {
     const index = trace.findLastIndex(frame => frame.line === 3);
     const variable = id === 'nested' ? 'readings' : 'samples';
@@ -294,12 +405,13 @@ function numericTurn(state,raw,lessons) {
       const observed = targetValue(initial);
       const evidence = {...lessonEvidence(initial,state.lessonId,claim.reason === unit.before),outputCorrect:claim.count === observed,
         reasonCorrect:claim.reason === unit.before};
-      const prompt = `${evidence.fact} Python prints ${initial.output}. Say “${unit.intervention}” to try the change.`;
+      const prompt = `${evidence.fact} ${observedResult(state,initial)} Say “${unit.intervention}” to try the change.`;
       return reply(state,raw,prompt,{stage:'replay',initialClaim:claim,
         trace:{mode:'original',line:evidence.line,focusIndex:evidence.focusIndex,frames:frames(initial),evidence}});
     }
     case 'replay': {
-      const requested = advance.test(command) || /\b(?:move|outside|include|extend|stop value|copy every|bahar)\b|बाहर/u.test(command);
+      const requested = command === normalize(unit.intervention) || advance.test(command)
+        || /\b(?:move|outside|include|extend|stop value|copy every|bahar|bind|switch|spread)\b|बाहर/u.test(command);
       const commandWords = state.lessonId === 'range' ? command.replace(/\bthe stop\b/g,'the endpoint') : command;
       if (!requested || declines.test(commandWords)) return reply(state,raw,`Say “${unit.intervention}” to compare the two runs.`);
       return reply(state,raw,`${unit.contrast} Original: ${initial.output}. Changed: ${comparison.output}. Say “next” to try a fresh problem.`,
@@ -319,11 +431,16 @@ function numericTurn(state,raw,lessons) {
       const summary = {before,after,initialCorrect:before.outputCorrect && before.reasonCorrect,transferCorrect:after.outputCorrect && after.reasonCorrect,
         reasonCorrect:after.reasonCorrect,misconception:before.reasonCorrect ? null : unit.reasons[state.initialClaim.reason],
         reviewNote:unit.reviewNote,reflection:unit.reflection};
-      const prompt = `Python prints ${transfer.output}. ${unit.reviewNote}`;
+      const prompt = `${observedResult(state,transfer)} ${unit.reviewNote}`;
       return reply(state,raw,prompt,{stage:'complete',summary,trace:{mode:'transfer',line:transfer.trace.at(-1).line,frames:frames(transfer)}});
     }
     default: throw new Error('Session is already complete');
   }
+}
+
+function observedResult(state,lesson) {
+  return state.languageId === 'css' ? `The box model gives an outer width of ${targetValue(lesson)} px. The live preview also shows your browser's measurement, which may round borders to device pixels.`
+    : `${state.language} prints ${lesson.output}.`;
 }
 
 export function applyTurn(stored, text, lessons) {

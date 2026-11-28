@@ -233,12 +233,24 @@ test('the correct transfer numbers do not override incorrect causal reasoning', 
   assert.equal(complete.summary.transferCorrect, false);
 });
 
-test('the catalog advertises four distinct lessons and rejects an unsupported choice', async () => {
+const lessonLanguages = {
+  alias: 'python',
+  'cpp-values': 'cpp',
+  'css-box': 'css',
+  'js-references': 'javascript',
+  loops: 'python',
+  nested: 'python',
+  range: 'python',
+};
+
+test('the catalog advertises seven distinct lessons in four languages and rejects an unsupported choice', async () => {
   const { lessons } = await request('/api/lessons');
-  assert.deepEqual(lessons.map(({ id }) => id).sort(), ['alias', 'loops', 'nested', 'range']);
+  assert.deepEqual(lessons.map(({ id }) => id).sort(), Object.keys(lessonLanguages));
   assert.equal(new Set(lessons.map(({ title }) => title)).size, lessons.length);
   for (const lesson of lessons) {
     assert.ok(lesson.title && lesson.concept && lesson.description && lesson.intervention);
+    assert.equal(lesson.languageId, lessonLanguages[lesson.id]);
+    assert.ok(lesson.language && lesson.extension);
     assert.ok(!('trace' in lesson) && !('summary' in lesson) && !('answer' in lesson));
   }
   await request('/api/sessions', { body: { lessonId: 'unsupported' }, expectStatus: 400 });
@@ -275,6 +287,36 @@ const newLessons = [
     comparisonOutput: '[3]',
     transferOutput: '1',
   },
+  {
+    id: 'js-references',
+    prediction: 'one because assignment copies the array',
+    intervention: 'make a spread copy',
+    transfer: 'three because the parameter refers to the same array and push mutates it',
+    divergentLine: 2,
+    originalOutput: '2',
+    comparisonOutput: '1',
+    transferOutput: '3',
+  },
+  {
+    id: 'cpp-values',
+    prediction: 'two because backup is a reference',
+    intervention: 'bind a reference',
+    transfer: 'two because the parameter is passed by value',
+    divergentLine: 5,
+    originalOutput: '1',
+    comparisonOutput: '2',
+    transferOutput: '2',
+  },
+  {
+    id: 'css-box',
+    prediction: '200 because the width already includes padding and border',
+    intervention: 'switch to border box',
+    transfer: '160 because border box includes padding and border',
+    divergentSource: /box-sizing/,
+    originalOutput: '260',
+    comparisonOutput: '200',
+    transferOutput: '160',
+  },
 ];
 
 for (const lesson of newLessons) {
@@ -282,6 +324,7 @@ for (const lesson of newLessons) {
   test(id + ' completes prediction, comparison and transfer without revealing the answer early', async () => {
     const session = await createSession(id);
     assert.equal(session.lessonId, id);
+    assert.equal(session.languageId, lessonLanguages[id]);
     assert.equal(session.stage, 'predict');
     assert.equal(session.trace, null);
     assert.ok(session.code.length > 0);
@@ -291,7 +334,11 @@ for (const lesson of newLessons) {
     assert.equal(draft.summary, null);
     const replay = await submit(session, draft.version, 'yes', 'confirm');
     assert.equal(replay.stage, 'replay');
-    assert.equal(replay.trace.line, lesson.divergentLine);
+    if (lesson.divergentLine) assert.equal(replay.trace.line, lesson.divergentLine);
+    if (lesson.divergentSource) {
+      assert.match(replay.trace.frames[replay.trace.focusIndex].source, lesson.divergentSource);
+    }
+    if (lesson.originalOutput) assert.equal(compactOutput(replay.trace.frames), lesson.originalOutput);
     assert.ok(replay.trace.frames.some(({ line }) => line === replay.trace.line));
     if (lesson.divergentOccurrence) {
       const occurrences = replay.trace.frames.flatMap(({ line }, index) =>
@@ -322,6 +369,7 @@ for (const lesson of newLessons) {
     const completed = await submit(session, transferDraft.version, 'yes', 'confirm-transfer');
     assert.equal(completed.stage, 'complete');
     assert.equal(completed.lessonId, id);
+    assert.equal(completed.languageId, lessonLanguages[id]);
     assert.equal(completed.summary.initialCorrect, false);
     assert.equal(completed.summary.transferCorrect, true);
     assert.equal(compactOutput(completed.trace.frames), lesson.transferOutput);
@@ -331,7 +379,7 @@ for (const lesson of newLessons) {
 }
 
 function compactOutput(frames) {
-  return frames.at(-1).output.replace(/\s/g, '');
+  return String(frames.at(-1).output).replace(/\s/g, '').replace(/px$/, '');
 }
 
 function firstRow(frame, name) {
@@ -367,6 +415,9 @@ test('a saved pre-catalog alias session still resumes the prediction it confirme
     delete legacy.title;
     delete legacy.concept;
     delete legacy.intervention;
+    delete legacy.languageId;
+    delete legacy.language;
+    delete legacy.extension;
     db.prepare('UPDATE sessions SET state = ? WHERE id = ?').run(JSON.stringify(legacy), session.id);
   } finally {
     db.close();
