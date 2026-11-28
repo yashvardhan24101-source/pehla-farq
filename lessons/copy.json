@@ -1,0 +1,93 @@
+{
+  "id": "copy",
+  "title": "Cart backup, second version",
+  "source": "cart = [1]\nbackup = cart.copy()\nbackup.append(2)\nprint(len(backup))",
+  "prompts": {
+    "en": "What prints? After line 3, what is in cart, and why?",
+    "hinglish": "Kya print hoga? Line 3 ke baad cart mein kya hoga, aur kyun?"
+  },
+  "checkpoints": [
+    {
+      "line": 3,
+      "variable": "cart",
+      "expected": [
+        1
+      ]
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "copy-shares-list",
+      "reason": "The two names still point to the same list."
+    }
+  ],
+  "output": "2",
+  "trace": [
+    {
+      "line": 1,
+      "source": "cart = [1]",
+      "variables": {
+        "cart": "list1"
+      },
+      "objects": {
+        "list1": [
+          1
+        ]
+      },
+      "output": ""
+    },
+    {
+      "line": 2,
+      "source": "backup = cart.copy()",
+      "variables": {
+        "cart": "list1",
+        "backup": "list2"
+      },
+      "objects": {
+        "list1": [
+          1
+        ],
+        "list2": [
+          1
+        ]
+      },
+      "output": ""
+    },
+    {
+      "line": 3,
+      "source": "backup.append(2)",
+      "variables": {
+        "cart": "list1",
+        "backup": "list2"
+      },
+      "objects": {
+        "list1": [
+          1
+        ],
+        "list2": [
+          1,
+          2
+        ]
+      },
+      "output": ""
+    },
+    {
+      "line": 4,
+      "source": "print(len(backup))",
+      "variables": {
+        "cart": "list1",
+        "backup": "list2"
+      },
+      "objects": {
+        "list1": [
+          1
+        ],
+        "list2": [
+          1,
+          2
+        ]
+      },
+      "output": "2"
+    }
+  ]
+}

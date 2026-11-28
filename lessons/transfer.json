@@ -1,0 +1,120 @@
+{
+  "id": "transfer",
+  "title": "Changing a list versus changing a name",
+  "source": "scores = [5]\nworking = scores\nworking[0] = 8\nworking = [9]\nprint(scores[0], working[0])",
+  "prompts": {
+    "en": "What two numbers print, in order? Explain what line 3 and line 4 each do.",
+    "hinglish": "Kaun se do numbers print honge, kis order mein? Batao line 3 aur line 4 alag-alag kya karti hain."
+  },
+  "checkpoints": [
+    {
+      "line": 3,
+      "variable": "scores",
+      "expected": [
+        8
+      ]
+    },
+    {
+      "line": 4,
+      "variable": "scores",
+      "expected": [
+        8
+      ]
+    },
+    {
+      "line": 4,
+      "variable": "working",
+      "expected": [
+        9
+      ]
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "mutation-is-local",
+      "reason": "Updating working[0] cannot affect scores."
+    },
+    {
+      "id": "rebind-is-shared",
+      "reason": "Assigning a new list to working also changes scores."
+    }
+  ],
+  "output": "8 9",
+  "trace": [
+    {
+      "line": 1,
+      "source": "scores = [5]",
+      "variables": {
+        "scores": "list1"
+      },
+      "objects": {
+        "list1": [
+          5
+        ]
+      },
+      "output": ""
+    },
+    {
+      "line": 2,
+      "source": "working = scores",
+      "variables": {
+        "scores": "list1",
+        "working": "list1"
+      },
+      "objects": {
+        "list1": [
+          5
+        ]
+      },
+      "output": ""
+    },
+    {
+      "line": 3,
+      "source": "working[0] = 8",
+      "variables": {
+        "scores": "list1",
+        "working": "list1"
+      },
+      "objects": {
+        "list1": [
+          8
+        ]
+      },
+      "output": ""
+    },
+    {
+      "line": 4,
+      "source": "working = [9]",
+      "variables": {
+        "scores": "list1",
+        "working": "list2"
+      },
+      "objects": {
+        "list1": [
+          8
+        ],
+        "list2": [
+          9
+        ]
+      },
+      "output": ""
+    },
+    {
+      "line": 5,
+      "source": "print(scores[0], working[0])",
+      "variables": {
+        "scores": "list1",
+        "working": "list2"
+      },
+      "objects": {
+        "list1": [
+          8
+        ],
+        "list2": [
+          9
+        ]
+      },
+      "output": "8 9"
+    }
+  ]
+}

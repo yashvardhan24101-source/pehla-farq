@@ -1,0 +1,15 @@
+import {readFileSync,writeFileSync,mkdirSync,cpSync} from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const read=file => readFileSync(path.join(root,file),'utf8');
+const lessons=Object.fromEntries(['alias','copy','transfer'].map(name=>[name,JSON.parse(read(`lessons/${name}.json`))]));
+const assets=Object.fromEntries([['index.html','text/html; charset=utf-8'],['style.css','text/css; charset=utf-8'],['app.js','text/javascript; charset=utf-8']].map(([name,type])=>['/'+name,{type,body:read('public/'+name)}]));
+mkdirSync(path.join(root,'dist/server'),{recursive:true});
+mkdirSync(path.join(root,'dist/.openai'),{recursive:true});
+const tutor=read('server/tutor.mjs').replaceAll('export function ','function ');
+const handler=read('worker/handler.mjs').replace(/^import .*;\r?\n/gm,'');
+writeFileSync(path.join(root,'dist/server/index.js'),`${tutor}\nconst lessons=${JSON.stringify(lessons)};\nconst assets=${JSON.stringify(assets)};\n${handler}`);
+cpSync(path.join(root,'.openai/hosting.json'),path.join(root,'dist/.openai/hosting.json'));
+writeFileSync(path.join(root,'worker/generated.mjs'),`export const lessons=${JSON.stringify(lessons)};\nexport const assets=${JSON.stringify(assets)};\n`);
+console.log('Built Worker with lesson fixtures, frontend assets, and D1 session adapter.');

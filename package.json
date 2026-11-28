@@ -1,0 +1,8 @@
+{
+  "name":"pehla-farq",
+  "version":"0.1.0",
+  "private":true,
+  "type":"module",
+  "scripts":{"start":"node server.mjs","test":"node tools/build-site.mjs && node --test tests/*.test.mjs","build":"node tools/build-site.mjs"},
+  "engines":{"node":">=24"}
+}

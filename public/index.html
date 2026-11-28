@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4f0">
+  <meta name="description" content="Explain your Python prediction aloud. Explore what happens, change the code, and try a fresh example.">
+  <title>Pehla Farq — Think out loud</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/" aria-label="Pehla Farq home"><span class="brand-mark">pf<span>↗</span></span><span>Pehla Farq<small>THINK OUT LOUD</small></span></a>
+  <nav aria-label="Lesson tools"><button id="sound" class="plain" aria-pressed="false">◖ Read prompts aloud</button><button id="restart" class="outline">New session <span>↗</span></button></nav>
+</header>
+<main>
+  <section class="intro"><div><p class="eyebrow">THE PYTHON THINKING LAB</p><h1>Your code has a story.<br><span>Tell us yours.</span></h1><p class="intro-copy">Predict. Explain. Run a little experiment.<br>Find where your understanding changes.</p></div><div class="lesson-note"><span class="note-symbol">✳</span><div><strong>A small lesson. An actual discovery.</strong><p>Python lists · About 5 minutes<br>Speak in English or Hinglish</p></div></div></section>
+  <div class="workspace-heading"><div><span class="status-dot"></span><h2 id="lesson-name">The cart experiment</h2></div><span id="save-status" role="status">Starting your session…</span></div>
+  <section class="workspace" aria-label="Interactive Python lesson">
+    <div class="code-side">
+      <div class="pane-head"><span><span class="file-dot"></span><span id="file-name">cart_backup.py</span></span><span class="language-tag">Python</span></div>
+      <div id="code" class="code" aria-label="Python lesson code"></div>
+      <div class="code-bottom"><span>↳ Read the code before you run it.</span><span id="line-label">4 lines</span></div>
+      <div id="replay" class="replay" hidden>
+        <div class="replay-title"><strong>Follow the references</strong><span id="step-label"></span></div>
+        <div id="diagram" class="diagram"></div>
+        <div class="replay-actions"><button id="prev-step" class="outline" aria-label="Previous execution step">←</button><input id="trace-slider" aria-label="Execution step" type="range" min="0" max="3" value="0"><button id="next-step" class="outline" aria-label="Next execution step">→</button></div>
+        <div id="output" class="output"></div>
+      </div>
+      <div id="before-replay" class="before-replay"><span class="thought-icon">⌁</span><h3>First, make a prediction.</h3><p>Once you’ve explained your thinking,<br>we’ll follow the code together.</p></div>
+    </div>
+    <div class="coach-side">
+      <div class="coach-top"><span class="coach-icon">✳</span><div><strong>Your thinking partner</strong><span id="coach-status">One question at a time</span></div><label class="lang"><span class="sr-only">Prompt language</span><select id="language"><option value="en">English</option><option value="hi">Hinglish</option></select></label></div>
+      <ol class="progress" aria-label="Lesson progress"><li data-phase="predict" class="active">Predict</li><li data-phase="replay">Explore</li><li data-phase="transfer">Try again</li></ol>
+      <div id="conversation" class="conversation" aria-live="polite"></div>
+      <div id="claim" class="claim" hidden></div>
+      <form id="answer-form" class="answer-form">
+        <label for="answer">Your prediction &amp; why</label>
+        <textarea id="answer" rows="3" maxlength="1000" placeholder="I think… because…" spellcheck="false"></textarea>
+        <div class="input-footer"><button type="button" id="mic" class="mic"><span class="mic-symbol">♩</span><span id="mic-label">Speak your answer</span></button><button id="submit" type="submit" class="primary">Send <span>↗</span></button></div>
+        <p id="voice-status" class="voice-status" role="status">Or dictate into this box with Wispr Flow.</p>
+      </form>
+      <div id="quick-actions" class="quick-actions"></div>
+      <div id="summary" class="summary" hidden></div>
+    </div>
+  </section>
+  <div class="under-workspace"><p><span>✦</span> A good explanation starts with “because.”</p><button id="voice-help" class="plain">How voice works <span>↗</span></button></div>
+  <section class="approach"><div><span>01</span><h3>Say what you expect.</h3><p>The number and your reason both matter.</p></div><div><span>02</span><h3>See what actually happens.</h3><p>Follow each name and the list it refers to.</p></div><div><span>03</span><h3>Put your idea to the test.</h3><p>Change a line, then try a new example.</p></div></section>
+</main>
+<footer><span>Pehla Farq <span class="footer-dot">·</span> A little closer to understanding.</span><span>Made for India’s next builders.</span></footer>
+<dialog id="help-dialog"><button id="close-help" class="plain dialog-close" aria-label="Close voice help">×</button><h2>Think out loud.</h2><p>Press <strong>Speak your answer</strong>, finish your thought, then stop recording. Check the transcript before sending.</p><p>You can also focus the answer box and dictate with Wispr Flow. Choose Hinglish in Flow for Roman-script Hindi-English.</p><p>Browser recognition depends on your browser and network. Your browser’s speech provider may process audio. This app saves submitted text, including corrections and clarifications, and lesson progress. Use New session to start a fresh lesson.</p></dialog>
+</body>
+</html>

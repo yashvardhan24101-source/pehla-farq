@@ -1,0 +1,7 @@
+data/
+.env
+*.sqlite*
+dist/
+worker/generated.mjs
+node_modules/
+*.tar.gz
