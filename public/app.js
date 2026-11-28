@@ -1,3 +1,4 @@
+import {diagnosisFor,replayCommand,relatedLessons} from './learning-evidence.mjs';
 const $ = selector => document.querySelector(selector);
 const form = $('#answer-form');
 const answer = $('#answer');
@@ -139,6 +140,7 @@ function renderTrace() {
   $('#replay').hidden = !trace;
   $('#before-replay').hidden = Boolean(trace);
   if (!trace) return;
+  $('#jump-evidence').hidden = !trace.evidence;
   const frames = trace.frames;
   const frameCount = Math.max(frames.length,trace.comparison?.length || 0);
   step = Math.min(step, frameCount - 1);
@@ -180,7 +182,48 @@ function renderSummary() {
   $('#copy-summary').onclick = copySummary;
   $('#again').onclick = () => newSession(selectedLesson);
   $('#next-lesson').onclick = () => newSession(nextLesson());
+  const before = summary.before || {};
+  const result = checks => `${checks.outputCorrect ? '✓' : '↺'} Result · ${checks.reasonCorrect ? '✓' : '↺'} Reason`;
+  const proof = document.createElement('div');
+  proof.className = 'proof-grid';
+  proof.innerHTML = `<div><span>First prediction</span><strong>${result(before)}</strong></div><div><span>Fresh challenge</span><strong>${result(after)}</strong></div><p>Your first attempt and a different, fresh example. Each result and reason is checked separately.</p>`;
+  $('#summary h3').after(proof);
+  const related = relatedLessons(session.lessonId).map(id => catalog.find(lesson => lesson.id === id)).filter(Boolean);
+  if (related.length) {
+    const bridge = document.createElement('div');
+    bridge.className = 'language-bridge';
+    bridge.innerHTML = '<span class="eyebrow">SAME QUESTION. A NEW LANGUAGE.</span><h4>Does your explanation travel?</h4><p>Assignment behaves differently across languages. Make a fresh prediction before seeing the next trace.</p>';
+    related.forEach(lesson => {
+      const button = document.createElement('button'); button.className = 'outline';
+      button.textContent = `Try ${lesson.language} ↗`;
+      button.onclick = () => {selectedLanguage = 'all'; syncLanguageFilters(); newSession(lesson.id);};
+      bridge.append(button);
+    });
+    $('#summary').append(bridge);
+  }
   rememberCompletion();
+}
+
+function renderDiagnosis() {
+  const diagnosis = diagnosisFor(session);
+  $('#diagnosis').hidden = !diagnosis;
+  if (!diagnosis) return;
+  $('#diagnosis').innerHTML = `<div class="diagnosis-head"><span>PEHLA FARQ</span><button class="plain" id="diagnosis-jump">Inspect line ${diagnosis.line} ↗</button></div><h3>${escapeHTML(diagnosis.title)}</h3><blockquote>“${escapeHTML(diagnosis.quote)}”</blockquote><div class="evidence-checks"><span>${diagnosis.outputCorrect ? '✓ Result matched' : '↺ Result differs'}</span><span>${diagnosis.reasonCorrect ? '✓ Reason matched' : '↺ Reason differs'}</span></div><p>${escapeHTML(diagnosis.fact)}</p><small>Based on your confirmed explanation and the verified exercise trace.</small>`;
+  $('#diagnosis-jump').onclick = () => moveReplay('checkpoint');
+}
+
+function moveReplay(command) {
+  const trace = session?.trace;
+  if (!trace) return false;
+  const end = Math.max(trace.frames.length,trace.comparison?.length || 0)-1;
+  if (command === 'checkpoint' && !trace.evidence) {
+    voiceStatus('This view has no diagnosis checkpoint. Use first step, next step, or last step.');
+    return true;
+  }
+  step = command === 'first' ? 0 : command === 'last' ? end : command === 'checkpoint' ? trace.focusIndex ?? 0 : Math.min(end,Math.max(0,step + (command === 'previous' ? -1 : 1)));
+  codeView(); renderTrace();
+  voiceStatus(`Showing step ${step+1} of ${end+1}. Your lesson progress is unchanged.`);
+  return true;
 }
 
 function render() {
@@ -205,6 +248,9 @@ function render() {
   $('#claim').hidden = !showClaim;
   if (showClaim) $('#claim').innerHTML = `<span class="claim-label">YOUR MODEL, BEFORE WE RUN</span><strong>${escapeHTML(session.claim?.count ?? session.claim?.values?.join(', ') ?? session.claim?.value ?? 'Your prediction')}</strong><span>${escapeHTML(session.claim?.quote || '')}</span><small>Confirm it, or tell me what to change.</small>`;
   form.hidden = session.stage === 'complete';
+  $('#speech-input-modes').hidden = session.stage === 'complete';
+  $('.voice-toolbar').hidden = session.stage === 'complete';
+  $('#flow-guide').hidden = session.stage === 'complete' || inputMode !== 'flow';
   $('#quick-actions').innerHTML = '';
   const action = session.intervention;
   const actionText = typeof action === 'string' ? action : action?.command || 'make it a copy';
@@ -215,7 +261,7 @@ function render() {
     button.onclick = () => submitTurn(text);
     $('#quick-actions').append(button);
   });
-  codeView(); renderTrace(); renderSummary();
+  codeView(); renderTrace(); renderDiagnosis(); renderSummary();
   $('#save-status').textContent = savedStatus;
   $('#evidence-note').hidden = !session.trace?.evidence;
   renderCatalog();
@@ -225,6 +271,8 @@ function render() {
 async function submitTurn(text) {
   if (busy || !session || !text.trim()) return;
   stopRecording(true);
+  const navigation = replayCommand(text);
+  if (navigation && moveReplay(navigation)) {answer.value = ''; return;}
   setBusy(true);
   const trimmed = text.trim();
   // Keep this key on retry, so an uncertain network response cannot add two turns.
@@ -376,8 +424,17 @@ $('#voice-autosend').onchange = () => {
   voiceStatus($('#voice-autosend').checked ? 'After a clear final transcript and a 2-second pause, your words will be sent. Confirm the interpretation before any feedback.' : 'Review your transcript and press Send when ready.');
 };
 $('#trace-slider').oninput = event => {step = Number(event.target.value); codeView(); renderTrace();};
-$('#prev-step').onclick = () => {step--; codeView(); renderTrace();};
-$('#next-step').onclick = () => {step++; codeView(); renderTrace();};
+$('#prev-step').onclick = () => moveReplay('previous');
+$('#next-step').onclick = () => moveReplay('next');
+$('#first-step').onclick = () => moveReplay('first');
+$('#last-step').onclick = () => moveReplay('last');
+$('#jump-evidence').onclick = () => moveReplay('checkpoint');
+$('#demo-guide').onclick = () => $('#demo-dialog').showModal();
+$('#close-demo').onclick = () => $('#demo-dialog').close();
+$('#start-demo').onclick = () => {$('#demo-dialog').close();selectedLanguage = 'all';syncLanguageFilters();newSession('alias');};
+answer.addEventListener('keydown',event => {
+  if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {event.preventDefault();submitTurn(answer.value);}
+});
 window.addEventListener('pagehide',() => {stopRecording(true); if ('speechSynthesis' in window) speechSynthesis.cancel();});
 
 async function initialize() {
@@ -476,6 +533,11 @@ function cssPreview(render) {
 
 function resetVoiceHint() {
   voiceStatus(inputMode === 'flow' ? 'Use Wispr Flow in this answer box. Review the transcript before sending.' : 'Speak using this browser, or select Wispr Flow dictation.');
+}
+
+function syncLanguageFilters() {
+  $('#language-filters').querySelectorAll('button').forEach(item => item.setAttribute('aria-pressed',String(item.dataset.language === selectedLanguage)));
+  renderCatalog();
 }
 
 $('#language-filters').querySelectorAll('button').forEach(button => button.onclick = () => {

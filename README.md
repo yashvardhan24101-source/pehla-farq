@@ -2,6 +2,10 @@
 
 A coding practice lab for beginners who think aloud in English or Hinglish. Choose Python, JavaScript, C++, or CSS, explain a prediction, confirm what the coach heard, and inspect verified execution or browser geometry. A spoken code change lets you test your explanation before trying a fresh example.
 
+After confirmation, the **Pehla Farq** panel checks the result and reasoning separately and links to the relevant execution checkpoint. Navigate the replay by saying “previous step”, “next step”, “last step”, or “farq dikhao”. You can also use the buttons. Press Ctrl+Enter (Command+Enter on Mac) to send an edited transcript. Completed reference lessons offer a new prediction in another language.
+
+See the [demo walkthrough](docs/DEMO.md) and [repository comparison and product decisions](docs/REPO-RESEARCH.md).
+
 ## Languages and speech input
 
 The catalog contains seven complete lesson flows. The original four Python exercises cover references, loop resets, range boundaries, and nested copies. JavaScript explores array references and spread copies. C++ explores vector values, references, and pass-by-value function parameters. CSS explores content-box and border-box sizing, with a live browser measurement.
