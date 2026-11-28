@@ -118,6 +118,8 @@ function codeView() {
   const prefix = session.lessonId || 'alias';
   $('#file-name').textContent = `${prefix}${/transfer|complete/.test(session.stage) ? '_fresh' : session.stage === 'compare' ? '_experiment' : ''}.${session.extension || 'py'}`;
   $('#code-language').textContent = session.language || 'Python';
+  $('#coach-challenge').hidden = session.kind !== 'reverse-viva' || !['predict','confirm','replay'].includes(session.stage);
+  $('#coach-claim').textContent = session.challenge || '';
 }
 
 function objectDiagram(frame) {
@@ -238,7 +240,7 @@ function render() {
     node.classList.toggle('done', index < phase);
     if (index === phase) node.setAttribute('aria-current','step'); else node.removeAttribute('aria-current');
   });
-  $('#coach-status').textContent = session.stage === 'complete' ? 'A little closer to understanding' : /confirm/.test(session.stage) ? 'Check what I heard' : 'One question at a time';
+  $('#coach-status').textContent = session.stage === 'complete' ? 'A little closer to understanding' : /confirm/.test(session.stage) ? 'Check what I heard' : session.kind === 'reverse-viva' ? 'You explain. The coach listens.' : 'One question at a time';
   selectedLesson = session.lessonId || 'alias';
   $('#lesson-name').textContent = `${session.title || 'The cart experiment'}${phase === 2 ? ' · fresh challenge' : ''}`;
   const messages = session.history.slice(-6);
@@ -466,7 +468,8 @@ function renderCatalog() {
   $('#lesson-grid').innerHTML = visible.map((lesson,index) => {
     const completed = journal.filter(item => item.lessonId === lesson.id);
     const latest = completed.at(-1);
-    return `<button class="lesson-card ${selectedLesson === lesson.id ? 'selected' : ''}" data-lesson="${escapeHTML(lesson.id)}" aria-pressed="${selectedLesson === lesson.id}"><span class="lesson-symbol">${marks[index%marks.length]}</span><span class="lesson-card-content"><span class="lesson-language">${escapeHTML(lesson.language || 'Python')}</span><strong>${escapeHTML(lesson.title)}</strong><span>${escapeHTML(lesson.description)}</span><small>${latest ? latest.summary.transferCorrect ? 'Fresh challenge explained ✓' : 'Ready to revisit ↺' : 'Start an experiment'} <span>↗</span></small></span></button>`;
+    const reverse = lesson.kind === 'reverse-viva';
+    return `<button class="lesson-card ${reverse ? 'reverse-card' : ''} ${selectedLesson === lesson.id ? 'selected' : ''}" data-lesson="${escapeHTML(lesson.id)}" aria-pressed="${selectedLesson === lesson.id}"><span class="lesson-symbol">${reverse ? '⇄' : marks[index%marks.length]}</span><span class="lesson-card-content"><span class="lesson-language">${reverse ? 'YOU TEACH · ' : ''}${escapeHTML(lesson.language || 'Python')}</span><strong>${escapeHTML(lesson.title)}</strong><span>${escapeHTML(lesson.description)}</span><small>${latest ? latest.summary.transferCorrect ? 'Fresh challenge explained ✓' : 'Ready to revisit ↺' : reverse ? 'Challenge the coach' : 'Start an experiment'} <span>↗</span></small></span></button>`;
   }).join('');
   $('#lesson-grid').querySelectorAll('button').forEach(button => {button.disabled=busy;button.onclick=()=>newSession(button.dataset.lesson);});
   $('#journal-count').textContent = journal.length;

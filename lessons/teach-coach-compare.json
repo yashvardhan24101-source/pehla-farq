@@ -1,0 +1,63 @@
+{
+  "id": "teach-coach-compare",
+  "title": "A let binding can name a new array",
+  "source": "let queue = [\"A\"];\nqueue = [\"B\", \"C\"];\nconsole.log(queue.length);",
+  "prompts": {
+    "en": "Which array does queue name now?",
+    "hinglish": "Ab queue kaunse array ko refer karta hai?"
+  },
+  "checkpoints": [
+    {
+      "line": 2,
+      "variable": "queue",
+      "expected": [
+        "B",
+        "C"
+      ]
+    }
+  ],
+  "output": "2",
+  "trace": [
+    {
+      "line": 1,
+      "source": "let queue = [\"A\"];",
+      "variables": {
+        "queue": "list1"
+      },
+      "objects": {
+        "list1": [
+          "A"
+        ]
+      },
+      "output": ""
+    },
+    {
+      "line": 2,
+      "source": "queue = [\"B\", \"C\"];",
+      "variables": {
+        "queue": "list2"
+      },
+      "objects": {
+        "list2": [
+          "B",
+          "C"
+        ]
+      },
+      "output": ""
+    },
+    {
+      "line": 3,
+      "source": "console.log(queue.length);",
+      "variables": {
+        "queue": "list2"
+      },
+      "objects": {
+        "list2": [
+          "B",
+          "C"
+        ]
+      },
+      "output": "2"
+    }
+  ]
+}

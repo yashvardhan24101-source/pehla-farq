@@ -8,7 +8,7 @@ See the [demo walkthrough](docs/DEMO.md) and [repository comparison and product 
 
 ## Languages and speech input
 
-The catalog contains seven complete lesson flows. The original four Python exercises cover references, loop resets, range boundaries, and nested copies. JavaScript explores array references and spread copies. C++ explores vector values, references, and pass-by-value function parameters. CSS explores content-box and border-box sizing, with a live browser measurement.
+The catalog contains eight complete lesson flows. The original four Python exercises cover references, loop resets, range boundaries, and nested copies. JavaScript explores array references and spread copies. C++ explores vector values, references, and pass-by-value function parameters. CSS explores content-box and border-box sizing, with a live browser measurement. **Teach the coach** reverses the viva: correct a deliberately wrong claim about JavaScript const, inspect native execution, and distinguish mutation from reassignment in a fresh caught-error example.
 
 Choose **Browser microphone** for browser speech recognition or **Wispr Flow dictation** to focus the same answer box for the installed Flow app. Use your configured Flow shortcut, review the dictated words, and send. For Roman-script Hindi and English, select Hinglish in Flow. This route uses the user's installed dictation application and requires no Wispr account credentials or API secrets in the website. It does not expose a Wispr transcription API or automatically detect a signed-in Flow account.
 
@@ -45,6 +45,7 @@ Open [localhost:3000](http://localhost:3000/). The default database is `data/ses
 | A growing array · JavaScript | Assignment shares an array while spread copies its elements | “Make a spread copy” |
 | A vector backup · C++ | Vector assignment copies a value while a reference shares it | “Use a reference” |
 | The overflowing card · CSS | Padding and borders affect the outside width | “Switch to border-box” |
+| Teach the coach · JavaScript | Const fixes a binding without freezing array contents | “Try reassignment with let” |
 
 **Guided lab** lets you work at your own pace. **Viva practice** displays a 60-second countdown during the prediction and fresh challenge. When the clock runs out, you can keep thinking. Elapsed time does not affect the result.
 
@@ -68,7 +69,7 @@ The active session uses a separate server-side record. The browser saves a beare
 
 ## How the prototype works
 
-- **Execution.** Each of the seven lessons includes an initial program, a comparison program and a fresh challenge. Python, JavaScript, and C++ snapshots come from their native runtimes. Frames capture executed lines, values, object identities, and printed output. CSS fixtures contain box-model calculations with a separately measured browser preview. Display scaling may round CSS borders to device pixels.
+- **Execution.** Each of the eight lessons includes an initial program, a comparison program and a fresh challenge. Python, JavaScript, and C++ snapshots come from their native runtimes. Frames capture executed lines, values, object identities, and printed output. CSS fixtures contain box-model calculations with a separately measured browser preview. Display scaling may round CSS borders to device pixels. The JavaScript generator also verifies the native TypeError caught in the reverse viva.
 - **Reasoning.** The server interprets short answers with a lesson-specific set of number, correction, and reasoning patterns. It asks for clarification when the expected claim cannot be extracted and requests confirmation before showing the trace. Free-form explanations outside this vocabulary may need rephrasing.
 - **Storage and hosting.** The Node server uses SQLite. The alternate hosted worker uses a D1 database binding and the same lesson logic. Request IDs and version numbers keep network retries from advancing a session twice. Microphone, dictation, and keyboard input share the same tutoring flow.
 
@@ -78,7 +79,7 @@ The active session uses a separate server-side record. The browser saves a beare
 npm test
 ```
 
-The test command builds the hosted worker bundle, then runs the Node API and worker adapter tests. They exercise the seven-lesson catalog across four languages, confirmation and corrections, fresh exercises, session isolation and retry behavior. The Node tests start their own server and temporary database. Worker tests use an in-memory SQLite adapter for the D1 interface. Browser microphone and installed Wispr Flow dictation quality require testing with an actual device and speaker.
+The test command builds the hosted worker bundle, then runs the Node API and worker adapter tests. They exercise the eight-lesson catalog across four languages, confirmation and corrections, fresh exercises, session isolation and retry behavior. The Node tests start their own server and temporary database. Worker tests use an in-memory SQLite adapter for the D1 interface. Browser microphone and installed Wispr Flow dictation quality require testing with an actual device and speaker.
 
 To rebuild the lesson snapshots after changing a curated exercise, run:
 

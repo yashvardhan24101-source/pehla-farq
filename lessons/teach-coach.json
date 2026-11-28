@@ -1,0 +1,63 @@
+{
+  "id": "teach-coach",
+  "title": "Teach the coach: const is not freeze",
+  "source": "const queue = [\"A\"];\nqueue.push(\"B\");\nconsole.log(queue.length);",
+  "prompts": {
+    "en": "What actually prints, and why?",
+    "hinglish": "Asal mein kya print hoga, aur kyun?"
+  },
+  "checkpoints": [
+    {
+      "line": 2,
+      "variable": "queue",
+      "expected": [
+        "A",
+        "B"
+      ]
+    }
+  ],
+  "output": "2",
+  "trace": [
+    {
+      "line": 1,
+      "source": "const queue = [\"A\"];",
+      "variables": {
+        "queue": "list1"
+      },
+      "objects": {
+        "list1": [
+          "A"
+        ]
+      },
+      "output": ""
+    },
+    {
+      "line": 2,
+      "source": "queue.push(\"B\");",
+      "variables": {
+        "queue": "list1"
+      },
+      "objects": {
+        "list1": [
+          "A",
+          "B"
+        ]
+      },
+      "output": ""
+    },
+    {
+      "line": 3,
+      "source": "console.log(queue.length);",
+      "variables": {
+        "queue": "list1"
+      },
+      "objects": {
+        "list1": [
+          "A",
+          "B"
+        ]
+      },
+      "output": "2"
+    }
+  ]
+}

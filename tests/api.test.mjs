@@ -241,9 +241,10 @@ const lessonLanguages = {
   loops: 'python',
   nested: 'python',
   range: 'python',
+  'teach-coach':'javascript',
 };
 
-test('the catalog advertises seven distinct lessons in four languages and rejects an unsupported choice', async () => {
+test('the catalog advertises eight distinct lessons in four languages and rejects an unsupported choice', async () => {
   const { lessons } = await request('/api/lessons');
   assert.deepEqual(lessons.map(({ id }) => id).sort(), Object.keys(lessonLanguages));
   assert.equal(new Set(lessons.map(({ title }) => title)).size, lessons.length);
@@ -259,6 +260,11 @@ test('the catalog advertises seven distinct lessons in four languages and reject
 });
 
 const newLessons = [
+  {
+    id:'teach-coach',prediction:'two because const freezes the array contents',
+    intervention:'try reassignment with let',transfer:'one because const prevents reassignment',
+    divergentLine:2,originalOutput:'2',comparisonOutput:'2',transferOutput:'1',
+  },
   {
     id: 'loops',
     prediction: 'two because samples accumulate across iterations',
@@ -381,6 +387,29 @@ for (const lesson of newLessons) {
 function compactOutput(frames) {
   return String(frames.at(-1).output).replace(/\s/g, '').replace(/px$/, '');
 }
+
+test('reverse viva requires a causal correction and accepts mutation without freezing',async()=>{
+  const session=await createSession('teach-coach');
+  assert.equal(session.kind,'reverse-viva');
+  assert.match(session.challenge,/const freezes/);
+  const verdict=await submit(session,session.version,'the coach is wrong','verdict-only');
+  assert.equal(verdict.stage,'predict');
+  assert.equal(verdict.trace,null);
+  const correction=await submit(session,verdict.version,'two because const does not freeze the array and allows mutation','correction');
+  assert.equal(correction.stage,'confirm');
+  assert.equal(correction.trace,null);
+  const revealed=await submit(session,correction.version,'haan','correction-confirmed');
+  assert.equal(revealed.trace.evidence.outputCorrect,true);
+  assert.equal(revealed.trace.evidence.reasonCorrect,true);
+  const comparison=await submit(session,revealed.version,'try reassignment with let','replace');
+  const fresh=await submit(session,comparison.version,'next','fresh');
+  const wrongRule=await submit(session,fresh.version,'one because const does not prevent reassignment','wrong-rule');
+  assert.equal(wrongRule.stage,'confirm_transfer');
+  const complete=await submit(session,wrongRule.version,'haan','wrong-rule-confirmed');
+  assert.equal(complete.summary.after.outputCorrect,true);
+  assert.equal(complete.summary.after.reasonCorrect,false);
+  assert.equal(complete.summary.transferCorrect,false);
+});
 
 function firstRow(frame, name) {
   return frame.edges[frame.names[name]][0];

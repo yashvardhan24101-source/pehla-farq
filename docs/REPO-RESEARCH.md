@@ -20,6 +20,12 @@ The Online Python Tutor repository URL returned an unavailable response during t
 - **Evidence summary:** show first-attempt and fresh-challenge checks separately. These are exercise observations, not a claim of measured learning improvement.
 - **Presentation:** larger lesson and conversation text, focus outlines, keyboard submission, and an opt-in walkthrough that uses the real tutoring flow.
 
+## Added after a fresh critique: Teach the coach
+
+The eighth card reverses the viva. The student corrects an explicitly labelled, deliberately wrong claim about JavaScript const. It follows the same confirmation and evidence flow, then compares mutation with reassignment and asks for a fresh caught-error prediction. The Node generator asserts the native TypeError in that fresh example. A verdict without a count and causal explanation requests clarification.
+
+This direction draws on [HypoCompass](https://arxiv.org/abs/2310.05292), which studies novices teaching an agent while practicing debugging. The related [TeachYou paper](https://doi.org/10.1145/3613904.3642349) also explores learning programming by teaching an agent. These systems establish relevant prior work. Pehla Farq's curated reverse viva has not been evaluated for learning gains, and does not claim the agent independently generated a mistake or that students detect arbitrary hallucinations.
+
 ## What most strengthens the submission next
 
 1. Run five first-year students through the same lesson. With consent, record task completion, clarification turns, transcript corrections, and fresh-challenge correctness. Report the small sample and failures honestly.

@@ -1,0 +1,48 @@
+{
+  "id": "teach-coach-transfer",
+  "title": "A const reassignment is caught",
+  "source": "const seats = [\"A\"];\ntry {\n  seats = [\"B\", \"C\"];\n} catch (error) {\n  console.log(seats.length);\n}",
+  "prompts": {
+    "en": "What prints in the catch block, and why?",
+    "hinglish": "Catch block mein kya print hoga, aur kyun?"
+  },
+  "checkpoints": [
+    {
+      "line": 5,
+      "variable": "seats",
+      "expected": [
+        "A"
+      ]
+    }
+  ],
+  "output": "1",
+  "expectedError": "TypeError",
+  "trace": [
+    {
+      "line": 1,
+      "source": "const seats = [\"A\"];",
+      "variables": {
+        "seats": "list1"
+      },
+      "objects": {
+        "list1": [
+          "A"
+        ]
+      },
+      "output": ""
+    },
+    {
+      "line": 5,
+      "source": "  console.log(seats.length);",
+      "variables": {
+        "seats": "list1"
+      },
+      "objects": {
+        "list1": [
+          "A"
+        ]
+      },
+      "output": "1"
+    }
+  ]
+}

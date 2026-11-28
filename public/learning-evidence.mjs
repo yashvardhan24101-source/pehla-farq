@@ -5,7 +5,7 @@ export function diagnosisFor(session) {
   const matched = evidence.outputCorrect && evidence.reasonCorrect;
   return {
     line:session.trace.line, focusIndex:session.trace.focusIndex,
-    title:matched ? 'Your explanation held up.' : evidence.outputCorrect ? 'Right number. Revisit the reason.' : 'Put your explanation to the test.',
+    title:matched ? session.kind === 'reverse-viva' ? 'Your correction holds up.' : 'Your explanation held up.' : evidence.outputCorrect ? 'Right number. Revisit the reason.' : 'Put your explanation to the test.',
     quote:session.initialClaim.quote,
     fact:evidence.fact || `Line ${evidence.bindingLine} binds both names to the same list. The append on line ${evidence.observationLine} changes that shared list.`,
     outputCorrect:evidence.outputCorrect,reasonCorrect:evidence.reasonCorrect

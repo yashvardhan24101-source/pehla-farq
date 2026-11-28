@@ -31,6 +31,25 @@ function cartLesson(id, title, assignment, expected, output) {
 }
 
 const lessons = [
+  {
+    id:'teach-coach',title:'Teach the coach: const is not freeze',
+    source:'const queue = ["A"];\nqueue.push("B");\nconsole.log(queue.length);',
+    prompts:{en:'What actually prints, and why?',hinglish:'Asal mein kya print hoga, aur kyun?'},
+    checkpoints:[{line:2,variable:'queue',expected:['A','B']}],output:'2',observe:{1:['queue'],2:['queue'],3:['queue']},
+  },
+  {
+    id:'teach-coach-compare',title:'A let binding can name a new array',
+    source:'let queue = ["A"];\nqueue = ["B", "C"];\nconsole.log(queue.length);',
+    prompts:{en:'Which array does queue name now?',hinglish:'Ab queue kaunse array ko refer karta hai?'},
+    checkpoints:[{line:2,variable:'queue',expected:['B','C']}],output:'2',observe:{1:['queue'],2:['queue'],3:['queue']},
+  },
+  {
+    id:'teach-coach-transfer',title:'A const reassignment is caught',
+    source:'const seats = ["A"];\ntry {\n  seats = ["B", "C"];\n} catch (error) {\n  console.log(seats.length);\n}',
+    prompts:{en:'What prints in the catch block, and why?',hinglish:'Catch block mein kya print hoga, aur kyun?'},
+    checkpoints:[{line:5,variable:'seats',expected:['A']}],output:'1',observe:{1:['seats'],5:['seats']},
+    expectedError:'TypeError',
+  },
   cartLesson('js-references', 'JavaScript cart backup', 'const backup = cart;', [1, 2], '2'),
   cartLesson('js-references-compare', 'JavaScript spread copy', 'const backup = [...cart];', [1], '1'),
   {
@@ -62,9 +81,11 @@ function executeLesson({ observe, ...lesson }) {
   const identities = new WeakMap();
   const frames = [];
   const printed = [];
+  let caughtError;
   let nextIdentity = 1;
 
   function record(line, bindings) {
+    if (bindings.error) {caughtError=bindings.error.name; delete bindings.error;}
     const variables = {};
     const objects = {};
     const scalars = {};
@@ -104,13 +125,15 @@ function executeLesson({ observe, ...lesson }) {
     const names = observe[line];
     return names ? [source, '__trace(' + line + ', {' + names.join(', ') + '});'] : [source];
   }).join('\n');
-  const script = new Script(instrumented, { filename: lesson.id + '.js' });
+  const traced = lesson.expectedError ? instrumented.replace('__trace(5, {seats});','__trace(5, {seats, error});') : instrumented;
+  const script = new Script(traced, { filename: lesson.id + '.js' });
   script.runInNewContext({
     __trace: record,
     console: { log: (...values) => printed.push(values.join(' ')) },
   }, { timeout: 1_000 });
 
   assert.equal(printed.join('\n'), lesson.output, lesson.id + ': Node output');
+  if (lesson.expectedError) assert.equal(caughtError,lesson.expectedError,lesson.id + ': caught native error');
   for (const { line, variable, expected } of lesson.checkpoints) {
     const frame = frames.find((candidate) => candidate.line === line);
     const actual = frame.objects[frame.variables[variable]] ?? frame.scalars?.[variable];

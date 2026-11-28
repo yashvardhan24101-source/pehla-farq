@@ -15,8 +15,12 @@ Do not claim the rehearsed fresh answer proves that a user learned. Use independ
 
 ## Validation record
 
+### Optional feature reveal: Teach the coach
+
+Open the eighth card, marked **YOU TEACH**. The deliberately wrong practice claim says const freezes an array. Explain “Two, because const fixes the binding but allows the existing array to mutate.” Confirm your interpretation and show the native trace. Compare the let reassignment, then solve the fresh caught-error case. The deliberately wrong claim is a curated exercise, not an independently generated LLM response.
+
 - Native Python, Node.js and compiled C++ fixtures are bundled.
 - CSS expectations are compared with a live browser measurement, including a note for device-pixel border rounding.
-- Automated checks cover session isolation, persistence, confirmation, corrections, retries and all seven lesson flows.
+- Automated checks cover session isolation, persistence, confirmation, corrections, retries and all eight lesson flows.
 - The diagnosis is hidden before confirmation. Exact replay commands do not advance the server session.
 - No account, model key or paid service is required to start the Node prototype.

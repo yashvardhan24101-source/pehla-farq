@@ -40,7 +40,7 @@ test('Worker D1 adapter serves assets, authenticates sessions, persists lesson a
     const catalog=await send('/api/lessons');
     assert.equal(catalog.status,200);
     assert.deepEqual(catalog.data.lessons.map(lesson=>lesson.id).sort(),[
-      'alias','cpp-values','css-box','js-references','loops','nested','range'
+      'alias','cpp-values','css-box','js-references','loops','nested','range','teach-coach'
     ]);
     assert.equal(catalog.data.lessons.find(lesson=>lesson.id==='js-references').languageId,'javascript');
     assert.equal((await send('/api/sessions',{lessonId:'unknown'})).status,400);

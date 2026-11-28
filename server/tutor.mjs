@@ -174,6 +174,20 @@ const units = {
     reviewNote:'Read the declared type at the binding or function boundary. A vector value owns its elements, while a reference names an existing vector.',
     reflection:'Which single change to the function parameter would let it change the caller’s vector?'
   },
+  'teach-coach':{
+    languageId:'javascript',title:'Teach the coach',description:'Catch a confident explanation. Prove your correction.',
+    concept:'Const bindings and mutation',intervention:'Try reassignment with let',kind:'reverse-viva',
+    challenge:'“const freezes the array, so queue.push("B") must fail.”',
+    question:'Your turn to teach. The practice coach claims const freezes this array. What actually prints, and why? Explain the rule you would teach the coach.',
+    reasonQuestion:'Explain whether const fixes the variable binding or freezes the contents of the array. Give the printed count as well.',
+    askTransfer:'New case: the code tries to replace a const array and catches the error. What length prints in catch, and why?',
+    transferReasonQuestion:'Does const allow the variable to be assigned a different array?',
+    reasons:{mutable:'const fixes the binding but allows the existing array to mutate',frozen:'const freezes the array contents',
+      fixed:'const prevents reassignment, so the original array remains',replace:'const allows the variable to be reassigned to a new array'},
+    before:'mutable',after:'fixed',contrast:'With let, queue can be reassigned to a new array. The original pushes into one array; the changed program replaces it. Both lengths happen to be 2, but the objects and values differ.',
+    reviewNote:'Const protects a binding, not an array’s contents. Mutating the array and assigning a new array are different operations.',
+    reflection:'How could you prevent the array contents from being changed as well?'
+  },
   'css-box':{
     languageId:'css',title:'The overflowing card',description:'Measure a card as its sizing rule changes.',
     concept:'The CSS box model',intervention:'Switch to border-box',
@@ -193,13 +207,13 @@ const languages = {
   python:{language:'Python',extension:'py'},javascript:{language:'JavaScript',extension:'js'},
   cpp:{language:'C++',extension:'cpp'},css:{language:'CSS',extension:'css'}
 };
-export const lessonCatalog = Object.entries(units).map(([id,{title,description,concept,intervention,languageId='python'}]) =>
-  ({id,title,description,concept,intervention,languageId,...languages[languageId]}));
+export const lessonCatalog = Object.entries(units).sort(([,a],[,b])=>Number(Boolean(a.kind))-Number(Boolean(b.kind))).map(([id,{title,description,concept,intervention,kind,languageId='python'}]) =>
+  ({id,title,description,concept,intervention,...(kind ? {kind}:{}),languageId,...languages[languageId]}));
 
 export function withLessonMetadata(state) {
   const lessonId = state.lessonId ?? 'alias';
-  const {title,concept,intervention,languageId='python'} = units[lessonId];
-  return {...state,lessonId,title,concept,intervention,languageId,...languages[languageId]};
+  const {title,concept,intervention,kind,challenge,languageId='python'} = units[lessonId];
+  return {...state,lessonId,title,concept,intervention,...(kind ? {kind,challenge}:{}),languageId,...languages[languageId]};
 }
 
 export function createLesson(lessons,lessonId = 'alias') {
@@ -252,6 +266,19 @@ function transferReply(state, raw) {
 // of possible explanations to confirm. Unrecognized speech requests another
 // explanation rather than awarding a score based on keywords alone.
 function unitReason(id, text, transfer) {
+  if (id === 'teach-coach') {
+    const deniesRestriction = /(?:doesnt|does not|not|never) (?:prevent|stop|block)\w* reassign/u.test(text);
+    const deniesReassign = !deniesRestriction && /(?:cannot|cant|doesnt|does not|not|never|prevents?|stops?|blocks?) (?:be |the )?reassign|(?:reassign\w*|replace\w*) (?:nahi|nahin|नहीं)|fixed binding|binding (?:is |stays )?fix/u.test(text);
+    const allowsReassign = deniesRestriction || /(?:allows?|can) (?:be )?reassign|binding (?:can )?change/u.test(text);
+    const frozen = /freez|frozen|immutable|cannot mutat|cant mutat|doesnt allow.*mutat|mutat\w* (?:nahi|nahin|नहीं)/u.test(text);
+    const deniesFrozen = /(?:not|never|isnt|doesnt|does not|no) (?:make (?:it |the array )?)?(?:freez|frozen|immutable)|(?:freeze|frozen) (?:nahi|nahin|नहीं)/u.test(text);
+    const mutable = /mutat|contents? (?:can |may )?change|array (?:can |may )?change|push (?:is )?(?:allowed|works)|push kar|बदल सकता/u.test(text);
+    if (deniesReassign && allowsReassign) return 'unclear';
+    if (transfer) return deniesReassign ? 'fixed' : allowsReassign ? 'replace' : 'unclear';
+    if (frozen && !deniesFrozen) return mutable && /allows? mutat|can mutat/u.test(text) ? 'unclear' : 'frozen';
+    if (mutable || deniesFrozen || deniesReassign) return 'mutable';
+    return 'unclear';
+  }
   if (id === 'js-references' || id === 'cpp-values') {
     const shared = /\b(?:alias|shared?|sharing|reference|same (?:array|vector|object|memory)|ek hi|same hi|dono same)\b|एक ही|साझा/u.test(text);
     const copied = /\b(?:copy|copies|copied|separate|independent|own (?:vector|array)|by value|alag)\b|अलग|कॉपी/u.test(text);
@@ -344,6 +371,11 @@ function targetValue(lesson) {
 
 function lessonEvidence(lesson,id,reasonCorrect) {
   const trace = frames(lesson);
+  if (id === 'teach-coach') {
+    const index=trace.findIndex(frame=>frame.line === 2);
+    return {focusIndex:index,line:2,variable:'queue',observed:trace[index].objects[trace[index].names.queue],
+      fact:'The push on line 2 succeeds. queue still names the same array, now containing A and B. const did not freeze its contents.'};
+  }
   if (id === 'cpp-values' || id === 'js-references') {
     const bindingIndex = trace.findIndex(frame => frame.names?.backup);
     const checkpoint = lesson.checkpoints.find(point => point.variable === 'cart');
