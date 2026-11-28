@@ -40,7 +40,7 @@ export function normalizeHub(raw) {
   };
 }
 
-export function initStudentHub({getCatalog,getJournal,startLesson,beforeDictation}) {
+export function initStudentHub({getCatalog,getJournal,startLesson,beforeDictation,prepareQuestion,getQuestionDraft}) {
   const $=selector=>document.querySelector(selector);
   let state=normalizeHub(null);
   try {state=normalizeHub(JSON.parse(localStorage.getItem(storageKey) || '{}'));} catch {}
@@ -70,7 +70,7 @@ export function initStudentHub({getCatalog,getJournal,startLesson,beforeDictatio
     const rows=[...state.tasks].sort((a,b)=>Number(a.done)-Number(b.done) || (a.due || '9999').localeCompare(b.due || '9999'));
     $('#task-list').innerHTML=rows.length ? rows.map(task=>`<article class="study-task ${task.done?'is-done':''}"><button class="task-toggle" data-toggle-task="${escape(task.id)}" aria-label="${task.done?'Reopen':'Complete'} ${escape(task.title)}" aria-pressed="${task.done}">${task.done?'✓':'○'}</button><div><strong>${escape(task.title)}</strong><p>${escape(task.subject || 'My course')} · ${task.minutes} min <span class="task-date ${taskTiming(task)==='Overdue'?'overdue':''}">${escape(taskTiming(task))}</span></p></div><button class="plain" data-edit-task="${escape(task.id)}">Edit</button>${catalog.some(lesson=>lesson.id===task.lessonId) ? `<button class="plain" data-study-lesson="${escape(task.lessonId)}">Practise ↗</button>` : ''}</article>`).join('') : '<div class="study-empty"><span>01</span><h3>Give next week a little shape.</h3><p>Add a real lab, assignment or viva from your timetable. Keep the next step small.</p></div>';
     $('#review-queue').innerHTML=queue.length ? queue.map(item=>`<article class="review-card"><span class="review-status ${item.due?'is-due':''}">${escape(item.status)}</span><h3>${escape(item.title)}</h3><p>${escape(item.concept)} · ${escape(item.language)}</p><button class="outline" data-study-lesson="${escape(item.id)}">${item.due?'Recall, then check':'Open experiment'} ↗</button></article>`).join('') : '<p>Load the experiments above to see your revision queue.</p>';
-    $('#debug-list').innerHTML=state.notes.length ? [...state.notes].reverse().map(note=>`<article class="debug-entry"><div><span class="review-status">${note.resolved?'Resolved by you':'Work in progress'}</span><h3>${escape(note.title)}</h3></div><dl><dt>Expected</dt><dd>${escape(note.expected)}</dd><dt>Observed</dt><dd>${escape(note.observed)}</dd><dt>My hypothesis</dt><dd>${escape(note.hypothesis)}</dd><dt>My next test</dt><dd>${escape(note.test)}</dd></dl><div class="debug-entry-actions"><button class="plain" data-edit-note="${escape(note.id)}">Edit note</button><button class="plain" data-resolve-note="${escape(note.id)}">${note.resolved?'Reopen':'Mark resolved'}</button>${catalog.some(item=>item.id===note.lessonId)?`<button class="plain" data-study-lesson="${escape(note.lessonId)}">Related experiment ↗</button>`:''}</div></article>`).join('') : '<p class="study-empty-note">Your first debugging discovery goes here. Save the reasoning you want to remember before the next lab.</p>';
+    $('#debug-list').innerHTML=state.notes.length ? [...state.notes].reverse().map(note=>`<article class="debug-entry"><div><span class="review-status">${note.resolved?'Resolved by you':'Work in progress'}</span><h3>${escape(note.title)}</h3></div><dl><dt>Expected</dt><dd>${escape(note.expected)}</dd><dt>Observed</dt><dd>${escape(note.observed)}</dd><dt>My hypothesis</dt><dd>${escape(note.hypothesis)}</dd><dt>My next test</dt><dd>${escape(note.test)}</dd></dl><div class="debug-entry-actions"><button class="plain" data-edit-note="${escape(note.id)}">Edit note</button><button class="plain" data-prepare-note="${escape(note.id)}">Prepare a question ↗</button><button class="plain" data-resolve-note="${escape(note.id)}">${note.resolved?'Reopen':'Mark resolved'}</button>${catalog.some(item=>item.id===note.lessonId)?`<button class="plain" data-study-lesson="${escape(note.lessonId)}">Related experiment ↗</button>`:''}</div></article>`).join('') : '<p class="study-empty-note">Your first debugging discovery goes here. Save the reasoning you want to remember before the next lab.</p>';
     lessonOptions('#task-lesson');lessonOptions('#debug-lesson');
     document.querySelectorAll('[data-study-lesson]').forEach(button=>button.onclick=()=>startLesson(button.dataset.studyLesson));
     document.querySelectorAll('[data-toggle-task]').forEach(button=>button.onclick=()=>{const task=state.tasks.find(item=>item.id===button.dataset.toggleTask);task.done=!task.done;if(!save('task'))task.done=!task.done;refresh();});
@@ -86,6 +86,7 @@ export function initStudentHub({getCatalog,getJournal,startLesson,beforeDictatio
       for (const key of ['title','expected','observed','hypothesis','test']) $('#debug-'+key).value=note[key];
       $('#debug-lesson').value=note.lessonId;$('#save-debug').textContent='Save changes ↗';$('#cancel-debug').hidden=false;$('#debug-title').focus();
     });
+    document.querySelectorAll('[data-prepare-note]').forEach(button=>button.onclick=()=>{stopVoice();const note=state.notes.find(item=>item.id===button.dataset.prepareNote);if(note)prepareQuestion?.(note);});
     document.querySelectorAll('[data-resolve-note]').forEach(button=>button.onclick=()=>{const note=state.notes.find(item=>item.id===button.dataset.resolveNote);note.resolved=!note.resolved;if(!save('debug'))note.resolved=!note.resolved;refresh();});
   }
   $('#course-label').value=state.course;
@@ -120,25 +121,27 @@ export function initStudentHub({getCatalog,getJournal,startLesson,beforeDictatio
   };
   $('#cancel-debug').onclick=resetDebug;
   $('#export-study-kit').onclick=()=>{
-    const blob=new Blob([JSON.stringify({product:'Pehla Farq',version:1,exportedAt:new Date().toISOString(),study:state,journal:getJournal()},null,2)],{type:'application/json'});
+    const blob=new Blob([JSON.stringify({product:'Pehla Farq',version:1,exportedAt:new Date().toISOString(),study:state,journal:getJournal(),questionDraft:getQuestionDraft?.() || null},null,2)],{type:'application/json'});
     const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='pehla-farq-study-kit.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status('Study kit downloaded. Keep it with your lab notes.');
   };
   function stopVoice(){generation++;if(recognition){recognition.abort();recognition=null;}document.querySelectorAll('[data-dictate]').forEach(button=>{button.textContent=button.dataset.label;button.setAttribute('aria-pressed','false');});}
   document.querySelectorAll('[data-dictate]').forEach(button=>{
     button.dataset.label=button.textContent;
     button.onclick=()=>{
-      if(button.getAttribute('aria-pressed')==='true'){stopVoice();status('Recording stopped. Review the words before saving.');return;}
+      const field=$('#'+button.dataset.dictate);
+      const say=message=>{if(field.closest('#clinic-form'))$('#clinic-status').textContent=message;else status(message);};
+      if(button.getAttribute('aria-pressed')==='true'){stopVoice();say('Recording stopped. Review the words before saving.');return;}
       stopVoice();beforeDictation?.();
-      const field=$('#'+button.dataset.dictate);field.focus();
+      if(field.disabled){say('Enable this field before dictating into it.');return;}field.focus();
       const SpeechRecognition=window.SpeechRecognition || window.webkitSpeechRecognition;
-      if(!SpeechRecognition){status('Answer field focused. Use Wispr Flow dictation or type your thought, then review and save.');return;}
-      const current=++generation,base=field.value,instance=new SpeechRecognition();recognition=instance;
+      if(!SpeechRecognition){say('Answer field focused. Use Wispr Flow dictation or type your thought, then review and save.');return;}
+      let failed=false;const current=++generation,base=field.value,instance=new SpeechRecognition();recognition=instance;
       instance.lang=$('#language')?.value==='hi'?'hi-IN':'en-IN';instance.interimResults=true;instance.continuous=false;
-      button.textContent='Stop recording';button.setAttribute('aria-pressed','true');status('Listening. Review the words before saving. You can also dictate with Wispr Flow into any field.');
-      instance.onresult=event=>{if(current!==generation)return;const words=Array.from(event.results,result=>result[0].transcript).join(' ');field.value=[base,words].filter(Boolean).join(' ').slice(0,field.maxLength>0?field.maxLength:1500);};
-      instance.onerror=()=>{if(current!==generation)return;status('Speech could not finish. Your words are kept. Type or use Wispr Flow in this field.');};
-      instance.onend=()=>{if(current!==generation)return;recognition=null;button.textContent=button.dataset.label;button.setAttribute('aria-pressed','false');};
-      try{instance.start();}catch{stopVoice();status('Microphone could not start. Type or use Wispr Flow in this field.');}
+      button.textContent='Stop recording';button.setAttribute('aria-pressed','true');say('Listening. Review the words before saving. You can also dictate with Wispr Flow into any field.');
+      instance.onresult=event=>{if(current!==generation)return;const words=Array.from(event.results,result=>result[0].transcript).join(' ');field.value=[base,words].filter(Boolean).join(' ').slice(0,field.maxLength>0?field.maxLength:1500);field.dispatchEvent(new Event('input',{bubbles:true}));};
+      instance.onerror=()=>{if(current!==generation)return;failed=true;say('Speech could not finish. Your words are kept. Type or use Wispr Flow in this field.');};
+      instance.onend=()=>{if(current!==generation)return;recognition=null;button.textContent=button.dataset.label;button.setAttribute('aria-pressed','false');if(!failed)say('Dictation ended. Review the words before saving.');};
+      try{instance.start();}catch{stopVoice();say('Microphone could not start. Type or use Wispr Flow in this field.');}
     };
   });
   window.addEventListener('pagehide',stopVoice);

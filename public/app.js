@@ -1,5 +1,6 @@
 import {diagnosisFor,replayCommand,relatedLessons} from './learning-evidence.mjs';
 import {initStudentHub} from './student-hub.mjs';
+import {initDoubtClinic} from './doubt-clinic.mjs';
 const $ = selector => document.querySelector(selector);
 const form = $('#answer-form');
 const answer = $('#answer');
@@ -17,6 +18,7 @@ let pendingTurn;
 const storageKey = 'pehla-farq-session-v1';
 let catalog = [];
 let studentHub;
+let doubtClinic;
 let catalogRequest;
 let catalogUpdated = 0;
 let selectedLesson = 'alias';
@@ -592,5 +594,6 @@ $('#speech-input-modes').querySelectorAll('button').forEach(button => button.onc
   $('#mic-label').textContent = inputMode === 'flow' ? 'Focus for Flow dictation' : 'Speak your answer';
   answer.focus(); resetVoiceHint();
 });
-studentHub=initStudentHub({getCatalog:()=>catalog,getJournal:()=>journal,startLesson:id=>{selectedLanguage='all';syncLanguageFilters();newSession(id);},beforeDictation:()=>{stopRecording(true);if('speechSynthesis' in window)speechSynthesis.cancel();}});
+doubtClinic=initDoubtClinic({getCatalog:()=>catalog,stopDictation:()=>{stopRecording(true);studentHub?.stopVoice();}});
+studentHub=initStudentHub({getCatalog:()=>catalog,getJournal:()=>journal,startLesson:id=>{selectedLanguage='all';syncLanguageFilters();newSession(id);},prepareQuestion:note=>doubtClinic.fromNote(note),getQuestionDraft:()=>doubtClinic.draft(),beforeDictation:()=>{stopRecording(true);if('speechSynthesis' in window)speechSynthesis.cancel();}});
 initialize();

@@ -27,6 +27,7 @@ On Monday, a student enters the real date of their loops lab and sets aside 15 m
 4. A debugging notebook with expected/observed/hypothesis/test fields, edits, self-reported resolution and linked experiments.
 5. Browser speech input for task titles and debugging hypotheses, plus normal focused-field Wispr Flow dictation.
 6. JSON export of the study kit and links to maintained learning references.
+7. Doubt Clinic, added after a senior-student role review: a student can turn a notebook note into a specific question with code, context, actual attempts and honest reproduction status. Read the [review and evidence](SENIOR-STUDENT-REVIEW.md). The app prepares the request but does not send it or match the student with a mentor.
 
 Course, task and notebook data stays in the local browser. Submitted tutoring turns continue to use the lesson server. No new account, model key, institution setup or university integration is required.
 

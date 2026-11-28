@@ -4,14 +4,19 @@ A first-year programming lab companion for beginners who think aloud in English 
 
 ## A desk for the week
 
-The longer home page links six sections: My desk, Coding lab, My week, Recall & revise, Debug notebook, and Study kit. Add your own course label and actual deadlines instead of relying on a university-specific timetable.
+The longer home page links seven sections: My desk, Coding lab, My week, Recall & revise, Debug notebook, Doubt Clinic, and Study kit. Add your own course label and actual deadlines instead of relying on a university-specific timetable.
 
 - **My week:** add and edit a task, choose a due date and time estimate, optionally link an experiment, and mark the task complete or reopen it.
 - **Recall & revise:** suggest the latest unsuccessful fresh cases first. A successful fresh case is suggested again after three days. Suggestions use the latest completed journal entry for each experiment, not a mastery score.
 - **Debug notebook:** record expected and observed behavior, a hypothesis, and one next test. Edit your note, link an experiment, and mark it resolved yourself. The notebook does not execute arbitrary code.
+- **Doubt Clinic:** turn “my code doesn't work” into a specific help request. Speak your goal and question, add your environment, code, expected/observed behavior and actual attempts, then copy or download the preview. A notebook note can prefill the context. Planned tests stay separate from attempted fixes, and linked notebook context can be removed. Conceptual questions can explicitly omit code. A checklist counts included context, not correctness. Reproduction is student-reported only. Nothing is posted automatically.
 - **Study kit:** export the planner, notebook and local journal as JSON. Reference cards link to Python documentation, MDN and university study guidance.
 
 Planner titles and debugging hypotheses support browser dictation. Wispr Flow can dictate into any focused field. Review the words before saving. Your course label, planner and notebook are local to this browser, under `pehla-farq-study-hub-v1`. They do not sync between devices. Export is a backup file; there is no automatic restore flow yet. The local planner and notebook each hold up to 100 entries. Save failures preserve the form. Deadlines organise the page and do not trigger notifications while the browser is closed.
+
+Doubt Clinic also supports dictation for the goal and specific question. Only the latest explicitly saved draft is retained locally, under `pehla-farq-doubt-clinic-v1`. Copy or download an older draft before replacing it. The study-kit JSON includes the current Clinic draft; a help request can also be downloaded as Markdown. Pasted code is limited to 5,000 characters and is neither executed nor diagnosed by this worksheet. Browser speech accuracy still needs real-device testing.
+
+See the [senior-student critique and evidence](docs/SENIOR-STUDENT-REVIEW.md) for why the Clinic was added and how to evaluate it.
 
 See [the student research and campus pilot plan](docs/STUDENT-PRODUCT.md) for positioning, known gaps, pilot metrics, and invitation drafts.
 

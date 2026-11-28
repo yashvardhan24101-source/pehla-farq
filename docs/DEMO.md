@@ -15,6 +15,10 @@ Do not claim the rehearsed fresh answer proves that a user learned. Use independ
 
 ## Validation record
 
+### Optional student-product reveal: Doubt Clinic
+
+Open a saved debugging note and choose Prepare a question. Speak the goal and remaining doubt, add a runtime and small code example, then show the generated help request. Point out that planned tests are not labelled as attempted fixes, and that the student chooses where to share. Use your own example and describe this as a structured worksheet. It does not execute or automatically diagnose the pasted code.
+
 ### Optional feature reveal: Teach the coach
 
 Open the eighth card, marked **YOU TEACH**. The deliberately wrong practice claim says const freezes an array. Explain “Two, because const fixes the binding but allows the existing array to mutate.” Confirm your interpretation and show the native trace. Compare the let reassignment, then solve the fresh caught-error case. The deliberately wrong claim is a curated exercise, not an independently generated LLM response.
