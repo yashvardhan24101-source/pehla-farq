@@ -1,6 +1,19 @@
 # Pehla Farq
 
-A coding practice lab for beginners who think aloud in English or Hinglish. Choose Python, JavaScript, C++, or CSS, explain a prediction, confirm what the coach heard, and inspect verified execution or browser geometry. A spoken code change lets you test your explanation before trying a fresh example.
+A first-year programming lab companion for beginners who think aloud in English or Hinglish. Plan the next lab, keep a debugging notebook, and return to explanations worth revisiting. In the coding lab, choose Python, JavaScript, C++, or CSS, confirm a prediction, and inspect verified execution or browser geometry. A spoken code change lets you test your explanation before trying a fresh example.
+
+## A desk for the week
+
+The longer home page links six sections: My desk, Coding lab, My week, Recall & revise, Debug notebook, and Study kit. Add your own course label and actual deadlines instead of relying on a university-specific timetable.
+
+- **My week:** add and edit a task, choose a due date and time estimate, optionally link an experiment, and mark the task complete or reopen it.
+- **Recall & revise:** suggest the latest unsuccessful fresh cases first. A successful fresh case is suggested again after three days. Suggestions use the latest completed journal entry for each experiment, not a mastery score.
+- **Debug notebook:** record expected and observed behavior, a hypothesis, and one next test. Edit your note, link an experiment, and mark it resolved yourself. The notebook does not execute arbitrary code.
+- **Study kit:** export the planner, notebook and local journal as JSON. Reference cards link to Python documentation, MDN and university study guidance.
+
+Planner titles and debugging hypotheses support browser dictation. Wispr Flow can dictate into any focused field. Review the words before saving. Your course label, planner and notebook are local to this browser, under `pehla-farq-study-hub-v1`. They do not sync between devices. Export is a backup file; there is no automatic restore flow yet. The local planner and notebook each hold up to 100 entries. Save failures preserve the form. Deadlines organise the page and do not trigger notifications while the browser is closed.
+
+See [the student research and campus pilot plan](docs/STUDENT-PRODUCT.md) for positioning, known gaps, pilot metrics, and invitation drafts.
 
 After confirmation, the **Pehla Farq** panel checks the result and reasoning separately and links to the relevant execution checkpoint. Navigate the replay by saying “previous step”, “next step”, “last step”, or “farq dikhao”. You can also use the buttons. Press Ctrl+Enter (Command+Enter on Mac) to send an edited transcript. Completed reference lessons offer a new prediction in another language.
 

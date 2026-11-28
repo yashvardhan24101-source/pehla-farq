@@ -1,4 +1,5 @@
 import {diagnosisFor,replayCommand,relatedLessons} from './learning-evidence.mjs';
+import {initStudentHub} from './student-hub.mjs';
 const $ = selector => document.querySelector(selector);
 const form = $('#answer-form');
 const answer = $('#answer');
@@ -15,6 +16,7 @@ let readAloud = false;
 let pendingTurn;
 const storageKey = 'pehla-farq-session-v1';
 let catalog = [];
+let studentHub;
 let catalogRequest;
 let catalogUpdated = 0;
 let selectedLesson = 'alias';
@@ -67,6 +69,7 @@ function voiceStatus(text, error = false) {
 
 function speak(text) {
   if (!readAloud || !('speechSynthesis' in window)) return;
+  studentHub?.stopVoice();
   stopRecording(true);
   speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(localize(text));
@@ -275,6 +278,7 @@ function render() {
 async function submitTurn(text) {
   if (busy || !session || !text.trim()) return;
   stopRecording(true);
+  studentHub?.stopVoice();
   const navigation = replayCommand(text);
   if (navigation && moveReplay(navigation)) {answer.value = ''; return;}
   setBusy(true);
@@ -307,6 +311,7 @@ async function submitTurn(text) {
 async function newSession(lessonId = selectedLesson, focus = true) {
   if (busy) return;
   stopRecording(true);
+  studentHub?.stopVoice();
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   setBusy(true);
   try {
@@ -333,6 +338,7 @@ function stopRecording(cancel) {
 }
 
 function startRecording() {
+  studentHub?.stopVoice();
   if (inputMode === 'flow') {
     answer.focus();
     voiceStatus('Answer box focused. Use your configured Wispr Flow shortcut, speak, then review and send.');
@@ -502,6 +508,7 @@ function renderCatalog() {
   $('#journal-count').textContent = journal.length;
   const review = journal.filter(item => !item.summary.transferCorrect);
   $('#revision-note').textContent = review.length ? `${review.length} experiment${review.length === 1 ? '' : 's'} to revisit. Try explaining them again in your own words.` : journal.length ? `${journal.length} completed experiment${journal.length === 1 ? '' : 's'}. Your explanations are ready for revision.` : 'Your completed experiments will become a personal revision list.';
+  studentHub?.refresh();
 }
 
 function rememberCompletion() {
@@ -585,4 +592,5 @@ $('#speech-input-modes').querySelectorAll('button').forEach(button => button.onc
   $('#mic-label').textContent = inputMode === 'flow' ? 'Focus for Flow dictation' : 'Speak your answer';
   answer.focus(); resetVoiceHint();
 });
+studentHub=initStudentHub({getCatalog:()=>catalog,getJournal:()=>journal,startLesson:id=>{selectedLanguage='all';syncLanguageFilters();newSession(id);},beforeDictation:()=>{stopRecording(true);if('speechSynthesis' in window)speechSynthesis.cancel();}});
 initialize();
