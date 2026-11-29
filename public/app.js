@@ -3,6 +3,7 @@ import {initStudentHub} from './student-hub.mjs';
 import {initDoubtClinic} from './doubt-clinic.mjs';
 import {createVoiceViva} from './voice-viva.mjs';
 import {createPilotEvidence} from './pilot-evidence.mjs';
+import {initInterface} from './interface.mjs';
 const $ = selector => document.querySelector(selector);
 const form = $('#answer-form');
 const answer = $('#answer');
@@ -672,4 +673,5 @@ $('#pilot-clear').onclick=()=>{pilotSessionId=null;pilot.clear();$('#pilot-expor
 const pauseOtherVoice=()=>{if(voiceViva.isActive())voiceViva.pause('Paused for another voice field.');stopRecording(true);if('speechSynthesis' in window)speechSynthesis.cancel();};
 doubtClinic=initDoubtClinic({getCatalog:()=>catalog,stopDictation:()=>{pauseOtherVoice();studentHub?.stopVoice();}});
 studentHub=initStudentHub({getCatalog:()=>catalog,getJournal:()=>journal,startLesson:id=>{selectedLanguage='all';syncLanguageFilters();newSession(id);},prepareQuestion:note=>doubtClinic.fromNote(note),getQuestionDraft:()=>doubtClinic.draft(),beforeDictation:pauseOtherVoice});
+initInterface({getCatalog:()=>catalog,startLesson:id=>{selectedLanguage='all';syncLanguageFilters();newSession(id);},beforeOpen:pauseOtherVoice,isBusy:()=>busy});
 initialize();

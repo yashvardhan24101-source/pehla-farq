@@ -10,9 +10,15 @@ Test recording is optional and local. Exports contain self-declared provenance, 
 
 [GitHub Actions](https://github.com/yashvardhan24101-source/pehla-farq/actions) runs the test suite on Node 24, builds and starts the actual Compose image, and verifies saved SQLite progress across a container restart. Check the run for the exact submitted commit before claiming a pass.
 
+## Find your way around
+
+The opening screen introduces the prediction / evidence / fresh-case loop. Use **Find a lesson or tool**, or Ctrl/Command+K, to search all experiments and study sections. Arrow keys and Enter select results; Escape closes search. A section jump keeps your unfinished answer. Choosing a new experiment starts a fresh attempt.
+
+**Focus on this lab** keeps the code, coach and Voice Viva available while hiding the surrounding desk. Exit with the same button or Escape. Section navigation reflects your current position. Mobile layouts use larger form text and narrow screens use single-column experiment cards. See the [UI research and decisions](docs/UI-RESEARCH.md).
+
 ## A desk for the week
 
-The longer home page links seven sections: My desk, Coding lab, My week, Recall & revise, Debug notebook, Doubt Clinic, and Study kit. Add your own course label and actual deadlines instead of relying on a university-specific timetable.
+The page starts with the coding lab and links eight sections: Coding lab, Voice Viva, My desk, My week, Recall & revise, Debug notebook, Doubt Clinic, and Study kit. Add your own course label and actual deadlines instead of relying on a university-specific timetable.
 
 - **My week:** add and edit a task, choose a due date and time estimate, optionally link an experiment, and mark the task complete or reopen it.
 - **Recall & revise:** suggest the latest unsuccessful fresh cases first. A successful fresh case is suggested again after three days. Suggestions use the latest completed journal entry for each experiment, not a mastery score.
