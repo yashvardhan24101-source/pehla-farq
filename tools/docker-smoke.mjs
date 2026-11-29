@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
 const origin=process.env.SMOKE_ORIGIN||'http://127.0.0.1:3000';
 const checkpoint=process.env.SMOKE_CHECKPOINT||'/tmp/pehla-farq-smoke.json';
-async function request(path,options={}){const response=await fetch(origin+path,options);assert.equal(response.status,200);return response.json();}
+async function request(path,options={}){const response=await fetch(origin+path,options);assert.equal(response.status,options.method==='POST'&&path==='/api/sessions'?201:200);return response.json();}
 if(process.argv.includes('--after-restart')){
   const {id,token,version}=JSON.parse(readFileSync(checkpoint));
   const state=await request('/api/sessions/'+id,{headers:{Authorization:'Bearer '+token}});
