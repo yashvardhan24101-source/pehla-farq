@@ -33,3 +33,60 @@ html{scroll-behavior:smooth;scroll-padding-top:80px}
 .clinic-result{position:sticky;top:80px;min-width:0}.clinic-coach{border:1px solid #d9c5e8;border-left:3px solid #aa81c6;border-radius:9px;background:#f2e9fb;padding:19px}.clinic-coach p{font-size:15px;line-height:1.8;color:#9770aa;margin:0 0 10px}.clinic-coach .section-kicker{display:block;font-size:9px}.clinic-coach button{font-size:11px;color:#9c73b0}.clinic-preview-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin:24px 0 13px}.clinic-preview-head>div>span{font-size:13px;color:#8c639e}.clinic-preview-head p{font-size:10px;color:#b094bf;line-height:1.7;margin:6px 0 0}#clinic-draft-state{font:8px/1.8 var(--mono);color:#b295c2;max-width:130px;text-align:right}.clinic-checks{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}.clinic-checks span{font:8px/1.6 var(--mono);border:1px solid #e3d7ec;border-radius:4px;color:#b8a2c5;padding:5px 7px;background:#faf6fd}.clinic-checks span.included{border-color:#d4c1e2;color:#9871ad;background:#eee3f7}.clinic-preview{margin:0;padding:21px;background:#fffafeee;border:1px solid #dfd1e9;border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;max-height:430px;font:11px/1.9 var(--mono);color:#9a7caa}.clinic-export{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.clinic-export button{font-size:11px}#clinic-use-note{margin-top:13px;font-size:11px}
 @media(max-width:1000px){.clinic-layout{gap:18px}.clinic-section{padding:26px}.clinic-result{top:75px}.clinic-preview{font-size:10px;padding:17px}.clinic-journey{gap:11px}.clinic-journey strong{font-size:11px}}
 @media(max-width:760px){.clinic-section{padding:24px 17px}.clinic-layout{grid-template-columns:1fr;gap:23px}.clinic-result{position:static}.clinic-section .study-section-heading h2{font-size:28px}.clinic-form{padding:18px}.clinic-journey{flex-direction:column;gap:11px;padding:17px 0}.clinic-journey strong{font-size:11px}.clinic-form .form-pair{grid-template-columns:1fr;gap:0}.clinic-preview{max-height:460px;font-size:10px;padding:16px}.clinic-coach p{font-size:13px}.clinic-coach{padding:16px}.clinic-preview-head{gap:10px}.clinic-preview-head>div>span{font-size:12px}#clinic-draft-state{font-size:8px}.clinic-checks span{font-size:8px}}
+
+/* Card hierarchy: keep the original palette, give the study surfaces a clearer voice. */
+.study-section{--card-ink:var(--ink);--card-copy:#525d73;--card-muted:#667085;--card-line:#d7dbe7}
+.study-section-heading h2{color:var(--card-ink);font-weight:700;letter-spacing:-1px}
+.study-section-heading p:not(.section-kicker){color:var(--card-copy)}
+.section-kicker{color:var(--purple);font-weight:500;letter-spacing:1.5px}
+.section-doodle{color:#a69bd5}
+.study-nav a{color:#566079;font-weight:500}.study-nav a:hover,.study-nav a:focus-visible{color:var(--purple)}
+.study-form{background:#fff;border:1px solid var(--card-line);border-top:3px solid var(--purple);border-radius:14px;padding:25px;box-shadow:0 12px 32px -24px #24243a66,0 2px 5px #24243a04}
+.study-card-heading{display:flex;align-items:flex-start;gap:13px;border-bottom:1px solid #e6e8f0;padding-bottom:19px;margin-bottom:21px}
+.study-card-number{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:38px;height:38px;border:1px solid #dcd6f4;border-radius:10px;background:#eeebfb;color:var(--purple);font:500 13px var(--mono)}
+.study-card-heading h3{color:var(--card-ink);font-size:19px;line-height:1.4;letter-spacing:-.4px;font-weight:700;margin:0 0 5px}
+.study-card-heading p{color:var(--card-muted);font-size:12px;line-height:1.7;margin:0}
+.study-card-heading+label{margin-top:0}
+.study-form label,.course-form label{color:#303b53;font-weight:600;font-size:12px}
+.study-form label span,.course-form small{color:var(--card-muted);font-weight:400}
+.study-form input,.study-form select,.study-form textarea,.course-form input{background:#fdfdff;color:#26324a;border-color:#d3d8e5;transition:border-color .18s,box-shadow .18s}
+.study-form input:hover,.study-form select:hover,.study-form textarea:hover{border-color:#ada5d0}
+.study-form input:focus,.study-form select:focus,.study-form textarea:focus,.course-form input:focus{border-color:var(--purple);box-shadow:0 0 0 3px #6650ce0d}
+.study-form input::placeholder,.study-form textarea::placeholder,.course-form input::placeholder{color:#667085}
+.study-form-actions .primary,.clinic-export .primary,.today-practice .primary{font-weight:600;box-shadow:0 5px 12px -7px #6650ce88}
+.study-form-actions .primary:hover,.clinic-export .primary:hover,.today-practice .primary:hover{box-shadow:0 7px 16px -8px #6650ceaa}
+.form-note,.desk-note{color:var(--card-muted)}
+.field-with-voice .plain,.speak-thought,.study-form-actions .plain,.study-link{color:#5a49ae;font-weight:500}
+.student-desk{border-color:#d7d3e5;box-shadow:0 10px 30px -25px #24243a55}
+.desk-stats strong{color:var(--card-ink);font-weight:600;letter-spacing:-1px}.desk-stats span{color:var(--card-copy)}
+.today-practice{background:#fff;border-color:#d5cdea;border-left:3px solid var(--purple);box-shadow:0 9px 24px -21px #24243a66}
+.today-practice h3{color:var(--card-ink);font-weight:700}.today-practice p{color:var(--card-copy)}
+.study-empty{background:linear-gradient(145deg,#fff,#f6f4fc);border-color:#c9c5de;border-style:solid;box-shadow:0 10px 27px -24px #24243a55}
+.study-empty>span{display:inline-flex;align-items:center;justify-content:center;width:62px;height:62px;border-radius:16px;background:#eeebf9;font:500 25px var(--mono);color:#7763bb}
+.study-empty h3{color:var(--card-ink);font-weight:600}.study-empty p{color:var(--card-copy)}
+.study-task{border-color:var(--card-line);background:#fff;box-shadow:0 3px 10px #24243a03}.study-task strong{color:var(--card-ink);font-weight:600}.study-task p,.task-date{color:var(--card-muted)}.task-date.overdue{color:#9c503c}.study-task .plain{color:#5a49ae;font-weight:500}
+.recall-section{border-color:#d8d0e7}.recall-method{color:#827394;border-color:#ded8e9}.recall-method strong{color:var(--card-copy);font-weight:500}
+.review-card{border-color:#dad5e5;background:#fff;box-shadow:0 7px 20px -18px #24243a55;transition:transform .18s,box-shadow .18s}
+.review-card:hover{transform:translateY(-2px);box-shadow:0 12px 24px -19px #24243a77}
+.review-card h3{color:var(--card-ink);font-weight:600}.review-card p{color:var(--card-copy)}.review-card .outline{color:#5948a8;border-color:#d8cfeb}
+.review-status{color:#665382;background:#eee9f7}.review-status.is-due{color:#96543d;background:#f8eae3}
+.debug-principle{color:#75638d;font-weight:500}.notebook-heading{border-color:var(--card-line)}.notebook-heading h3{color:var(--card-ink);font-weight:700;font-size:17px}.notebook-heading>span{color:var(--card-muted)}
+.study-empty-note{color:var(--card-copy);background:#fff;border-style:solid;border-color:var(--card-line);box-shadow:0 8px 22px -20px #24243a44}
+.debug-entry{background:#fff;border-color:var(--card-line);box-shadow:0 8px 24px -22px #24243a66}.debug-entry h3{color:var(--card-ink);font-weight:700}.debug-entry dt{color:var(--card-muted);font-weight:500}.debug-entry dd{color:var(--card-copy)}.debug-entry-actions .plain{color:#5a49ae;font-weight:500}
+.clinic-section{border-color:#d5cee5;box-shadow:0 15px 38px -32px #24243a66}
+.clinic-journey{color:#786395;border-color:#dcd5e9}.clinic-journey strong{color:#4e536e;font-weight:500}
+.clinic-form{background:#fff}
+.clinic-detail{border-color:#e0e3ec}.clinic-detail summary{color:#514493;font-weight:500;letter-spacing:.2px}
+.clinic-form .clinic-checkbox{color:#4b556d;font-weight:400}
+.clinic-note-context{background:#f3f1fc;border-color:#d9d2eb}.clinic-note-context>span,.clinic-note-context p{color:#62627a}.clinic-note-context p>strong{color:#43415e}
+.clinic-result{padding:21px;background:#fff;border:1px solid var(--card-line);border-radius:14px;box-shadow:0 12px 32px -24px #24243a66}
+.clinic-coach{background:#eeebfb;border-color:#d8d1ee;border-left-color:var(--purple);padding:18px;box-shadow:none}
+.clinic-coach .section-kicker{color:#6650ac}.clinic-coach p{color:#333b55;font-weight:500}.clinic-coach button{color:#5a49ae;font-weight:500}
+.clinic-preview-head h3{font-size:18px;line-height:1.4;letter-spacing:-.4px;font-weight:700;color:var(--card-ink);margin:0 0 9px}
+.clinic-preview-head>div>span{color:#5948a8;font-weight:600}.clinic-preview-head p,#clinic-draft-state{color:var(--card-muted)}
+.clinic-checks span{color:#6b7285;background:#f6f7fa;border-color:#e0e3ec}.clinic-checks span.included{color:#5945a4;border-color:#d6ccef;background:#efeafa}
+.clinic-preview{background:#f8f9fc;border-color:#e0e3ec;color:#46516a;box-shadow:inset 0 1px 3px #24243a03}
+.resource-grid a{border-color:var(--card-line);background:#fff;box-shadow:0 7px 23px -21px #24243a77}.resource-grid a>span{color:#6f5f8e}.resource-grid h3{color:var(--card-ink);font-weight:700}.resource-grid p{color:var(--card-copy)}.resource-grid strong{color:#5a49ae;font-weight:500}
+.student-storage-note{border-color:#d8cfe7}.student-storage-note>strong{color:var(--card-ink);font-weight:700}.student-storage-note>p,.student-storage-note>#hub-status{color:#5b5e77}
+@media(max-width:760px){.study-form{padding:20px}.study-card-heading{gap:11px;padding-bottom:17px;margin-bottom:19px}.study-card-number{width:34px;height:34px;font-size:12px;border-radius:9px}.study-card-heading h3{font-size:17px}.study-card-heading p{font-size:11px}.clinic-result{padding:17px}.clinic-preview-head h3{font-size:17px}.study-section-heading h2{font-weight:700}.study-form label{font-size:12px}.study-form .clinic-checkbox{font-size:11px}.desk-stats strong{font-size:29px}}
+@media(prefers-reduced-motion:reduce){.review-card,.study-form input,.study-form select,.study-form textarea{transition:none}.review-card:hover{transform:none}}
