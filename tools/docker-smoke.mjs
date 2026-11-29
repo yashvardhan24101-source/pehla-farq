@@ -9,6 +9,8 @@ if(process.argv.includes('--after-restart')){
   assert.equal(state.version,version);assert.equal(state.stage,'confirm');console.log('Docker SQLite session and turn survived container restart.');
 }else{
   await request('/api/health');const catalog=await request('/api/lessons');assert.equal(catalog.lessons.length,8);
+  const home=await fetch(origin+'/');assert.equal(home.status,200);assert.match(home.headers.get('content-type')||'',/text\/html/);
+  const html=await home.text();for(const marker of ['Pehla Farq','id="lesson-grid"','id="answer-form"'])assert.ok(html.includes(marker),'Main app screen is missing: '+marker);
   for(const lesson of catalog.lessons){const session=await request('/api/sessions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lessonId:lesson.id})});assert.equal(session.lessonId,lesson.id);}
   const session=await request('/api/sessions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lessonId:'alias'})});
   const body=JSON.stringify({text:'one because backup is a separate copy',version:session.version,requestId:'docker-smoke-turn'});

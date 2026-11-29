@@ -16,6 +16,8 @@ jobs:
         run: docker compose up --build --detach --wait
       - name: Verify APIs and persistent progress
         run: |
+          test ! -f .env
+          docker compose exec -T app node -e "if(require('node:fs').existsSync('/app/.env'))throw new Error('Unexpected .env file'); for(const key of ['OPENAI_API_KEY','ANTHROPIC_API_KEY','GOOGLE_API_KEY','GEMINI_API_KEY','WISPR_API_KEY'])if(process.env[key])throw new Error('Unexpected model key')"
           docker run --rm --network host -v "$PWD:/src:ro" -v "$RUNNER_TEMP:/evidence" -w /src -e SMOKE_CHECKPOINT=/evidence/session.json node:24-bookworm-slim node tools/docker-smoke.mjs
           docker compose restart
           for attempt in $(seq 1 30); do

@@ -2,6 +2,16 @@
 
 A first-year programming lab companion for beginners who think aloud in English or Hinglish. Plan the next lab, keep a debugging notebook, and return to explanations worth revisiting. In the coding lab, choose Python, JavaScript, C++, or CSS, confirm a prediction, and inspect verified execution or browser geometry. A spoken code change lets you test your explanation before trying a fresh example.
 
+## Round 2 submission
+
+The participant's supplied rules require three items: a public GitHub repository with working Docker Compose, a Public/Unlisted YouTube walkthrough of at most 3 minutes, and a text-readable PDF pitch deck. A live link is optional. The cutoff is 30 November at 11:59 pm, and only one submission is allowed.
+
+- [Pitch deck PDF](output/pdf/pehla-farq-round2-pitch.pdf), with [extractable text](output/pdf/pehla-farq-round2-pitch.txt).
+- [Submission checklist](docs/SUBMISSION.md), [number definitions and sources](docs/NUMBERS-AND-SOURCES.md), and [original implementation scope](docs/ORIGINAL-WORK.md).
+- [YouTube recording / upload draft](docs/YOUTUBE-UPLOAD.md). **The actual video and YouTube URL are still missing.**
+
+The app needs no Python or PDF libraries to run. `tools/build_pitch_deck.py` is an optional documentation authoring tool that uses ReportLab and pypdf. The PDF is already included.
+
 ## Voice Viva and evidence
 
 **Start Voice Viva** opens an opt-in setup for a fresh attempt of the selected lesson. The coach speaks, then listens. A final transcript and 2.2-second pause submit a turn; the lesson engine still requires confirmation before feedback. The floating controls stay available beside the code. Pause, stop, repeat, skip speech, or edit the transcript. Permissions, recognition/network failures and background tabs pause the conversation without a retry loop. Browser recognition and TTS are required; installed Wispr Flow dictation and typed input remain available separately.

@@ -8,3 +8,5 @@ docs
 tests
 *.sqlite*
 *.tar.gz
+output/
+tmp/

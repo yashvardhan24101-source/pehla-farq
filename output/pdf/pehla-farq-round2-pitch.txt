@@ -1,0 +1,221 @@
+pf
+Pehla Farq
+SCALER x WISPR FLOW / EDUCATION / ROUND 2
+PROBLEM AND SOLUTION
+Working prototype. Prepared 29 November 2026.
+01 / 08
+You have the code.
+Can you explain it?
+ Voice-first coding practice for first-year engineering students,
+including students who use AI to write code.
+Predict aloud. Confirm your meaning. Inspect the execution. Try a fresh
+case.
+ANNUAL INTAKE CONTEXT [1]
+12.53
+lakh seats filled
+BTech programmes in India
+Academic year 2024-25
+Annual-cohort proxy, not a verified 2026 first-year
+headcount.
+8
+curated coding exercises
+ 4
+programming / web languages
+ 0
+runtime model API keys required
+[1] AICTE figures reported by The Indian Express, 3 Aug 2025. Definitions and source links appear on page 8.
+
+
+pf
+Pehla Farq
+SCALER x WISPR FLOW / EDUCATION / ROUND 2
+PROBLEM / WHY UNDERSTANDING STILL MATTERS
+Working code can hide
+a weak explanation.
+Working prototype. Prepared 29 November 2026.
+02 / 08
+A student can submit a working AI-assisted program and still struggle to explain a
+variable change or predict a one-line edit during a viva.
+EXTERNAL RESEARCH, NOT OUR PRODUCT RESULTS [3]
+AI-assisted group
+50%
+Without AI assistance
+67%
+17
+percentage-point quiz gap
+52 mostly junior developers learning an
+unfamiliar Python library. Comprehension
+was tested immediately after the task.
+[3] Anthropic randomized study, Jan 2026. This small experiment is not an Indian student survey or evidence that Pehla Farq improves learning.
+
+
+pf
+Pehla Farq
+SCALER x WISPR FLOW / EDUCATION / ROUND 2
+SOLUTION / WHAT THE PROTOTYPE DOES
+A spoken explanation becomes
+a testable prediction.
+Working prototype. Prepared 29 November 2026.
+03 / 08
+01 / PREDICT
+Read the code. Say the expected result and
+the reason in English or Hinglish.
+02 / CONFIRM
+The coach reads its interpretation. Confirm it
+or correct it before feedback.
+03 / INSPECT
+Follow a verified execution trace. Result and
+reasoning are checked separately.
+04 / CHANGE
+Request a supported code change and
+compare the two executions.
+05 / TRANSFER
+Explain a fresh example before its execution
+trace appears.
+06 / KEEP THE DISCOVERY
+Compare your two explanations. Save a
+record or revisit the idea.
+8 exercises in 4 languages: Python, JavaScript, C++ and CSS. Teach the coach reverses the viva with a deliberately wrong practice claim.
+
+
+pf
+Pehla Farq
+SCALER x WISPR FLOW / EDUCATION / ROUND 2
+USERS / POTENTIAL AUDIENCE
+Start with first-year students.
+Measure demand campus by campus.
+Working prototype. Prepared 29 November 2026.
+04 / 08
+40.83 lakh
+Engineering & technology UG enrolments
+[2]
+AISHE 2022-23 provisional figure. Includes all
+undergraduate years. This is broad context, not
+our first-year market size.
+12.53 lakh
+BTech seats filled in 2024-25 [1]
+A reported annual-cohort proxy. We do not label
+it as the current nationwide first-year roll count.
+300
+Planned invitations across 3 colleges
+3 colleges x 100 first-year students. A
+recruitment assumption, not registered users or
+confirmed college partnerships.
+Initial user: a first-year student preparing for an introductory coding lab or viva, using English or Hinglish. Faculty and seniors are potential distribution partners.
+[1][2] Different years and definitions. Enrolment totals do not establish problem prevalence, willingness to use the app or paying demand.
+
+
+pf
+Pehla Farq
+SCALER x WISPR FLOW / EDUCATION / ROUND 2
+DEPENDENCIES / COST AND SERVICE FAILURE
+The core app starts with
+zero secret keys.
+Working prototype. Prepared 29 November 2026.
+05 / 08
+Dependency
+What it does
+If cost or availability changes
+Browser speech
+SpeechRecognition and speechSynthesis support Voice Viva.
+Browser/provider/network support varies.
+If unavailable, use typed answers or installed Flow dictation. Text
+lessons remain usable.
+Wispr Flow
+An installed dictation app can write into focused fields. Its account and
+licence terms are external.
+No Wispr API key is required. Browser microphone and typing provide
+alternative input paths.
+Lesson engine
+Deterministic JavaScript rules, curated native-runtime traces and
+browser-measured CSS. No runtime LLM.
+No per-turn model inference bill. Coverage is limited to the supported
+exercises and wording patterns.
+Runtime / hosting
+Node 24 and SQLite run through Docker. The optional hosted demo
+uses a Sites Worker and D1.
+If hosting costs rise or that service fails, self-host the same Node/SQLite
+app. Keep exports and database backups.
+App stores submitted text and progress, not audio. The speech provider may process audio remotely. HTTPS or localhost is needed for browser microphone access.
+
+
+pf
+Pehla Farq
+SCALER x WISPR FLOW / EDUCATION / ROUND 2
+LAUNCH PLAN / PLANNED MILESTONES, NOT TRACTION
+Reach the first 10 students
+through a real lab need.
+Working prototype. Prepared 29 November 2026.
+06 / 08
+10
+First consenting student testers
+Seek a coding-club or faculty introduction. Run
+one lab task each. Observe transcript
+corrections and the fresh explanation.
+300
+Next invitations after fixing failures
+Invite 100 students at each of 3 colleges through
+permission-based group posts and a short
+pre-viva demo.
+20,000
+Illustrative expansion capacity
+100 colleges x 200 learners. A planning
+scenario, not a forecast, signed pipeline or
+current user count.
+Initial decision targets: at least 8 of 10 testers finish unaided, and 5 of 10 return within 7 days. Record fresh-case reasoning separately and publish failures. These
+are proposed pilot gates, not achieved results.
+
+
+pf
+Pehla Farq
+SCALER x WISPR FLOW / EDUCATION / ROUND 2
+EVIDENCE / CURRENT PROTOTYPE
+Working software first.
+Student validation next.
+Working prototype. Prepared 29 November 2026.
+07 / 08
+39
+Automated tests passing
+Lesson semantics, persistence,
+correction, cancellation and
+exports.
+8
+Complete exercise flows
+Python, JavaScript, C++ and
+CSS, with initial, changed and
+fresh cases.
+5
+Simulated agent
+walkthroughs
+Scripted text personas. They are
+not real students or audio tests.
+0
+Real student trials collected
+No claimed learning gain, speech
+accuracy or adoption result.
+docker compose up --build
+localhost:3000 / SQLite persists across restart / no .env needed
+Project evidence: public source and successful Docker CI for the code baseline. Speech accent/noise and real-student usability remain unvalidated.
+
+
+pf
+Pehla Farq
+SCALER x WISPR FLOW / EDUCATION / ROUND 2
+LINKS / SOURCES AND DEFINITIONS
+Try the prototype.
+Read the evidence behind the numbers.
+Working prototype. Prepared 29 November 2026.
+08 / 08
+LIVE DEMO - OPTIONAL SUBMISSION LINK
+https://pehla-farq-lab.rmnphd123.chatgpt.site/
+PUBLIC GITHUB - CODE, COMPOSE AND DOCUMENTATION
+https://github.com/yashvardhan24101-source/pehla-farq
+[1] AICTE annual intake figures reported by The Indian Express, 3 Aug 2025. 12.53 lakh BTech seats filled in AY 2024-25. We use this as an annual-cohort proxy, not a 2026 first-year census.
+https://indianexpress.com/article/education/aicte-data-btech-seats-fill-fast-as-computer-science-drives-enrolment-to-eight-year-high-10166287/
+[2] Ministry of Education, Rajya Sabha answer 2904, 26 Mar 2025, page 1. 40,83,464 engineering and technology UG enrolments in 2022-23 (provisional), across all UG years.
+https://sansad.in/getFile/annex/267/AU2904_iMUurX.pdf?source=pqars
+[3] Anthropic, 29 Jan 2026. Randomized study of 52 mostly junior developers learning Trio. Immediate quiz: 50% with AI, 67% without. No claim that this measures Indian students or validates our product.
+https://www.anthropic.com/research/AI-assistance-coding-skills
+[4] Pehla Farq: 39 automated tests and Docker verification. Code baseline 966eeb1. Simulated walkthroughs and explicit limitations are in the repository.
+https://github.com/yashvardhan24101-source/pehla-farq/actions/runs/46251658996
+The numbers 10, 300, 20,000, 8/10 and 5/10 are explicit planning assumptions or targets. Recruitment has not started.
