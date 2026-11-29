@@ -23,3 +23,13 @@ Reviewed on 29 November 2026. These are design references, not evidence of educa
 Browser checks covered 320, 390, 768 and desktop widths; quick search, keyboard opening/selection, no matches, focus view, Viva setup, section jumps and preserving an unfinished prediction. A transformed decorative orbit caused mobile overflow during development and was corrected. Desktop decoration remains visible within the layout.
 
 The existing automated suite verifies lesson semantics, persistence, voice-controller behaviour and exports. These checks do not establish subjective design quality, accessibility conformance or real-student usability. Real microphone/accent/noise validation is still needed, as documented in the pilot kit.
+
+## Interaction finishing pass
+
+The existing visual direction is preserved. A compact lesson cue now follows the actual stage: predict, confirm, inspect, compare, fresh case and reflection. Teach the coach explicitly describes its two comparison edits. A completed lesson puts the two actual submitted explanations side by side with separate output/reason checks and a note for the next lab. A revisit outcome receives a neutral retry mark; completion is not presented as mastery.
+
+The voice icon animates from controller states, not microphone amplitude. It is decorative, not an audio-level meter. Opening the microphone is distinct from listening, which begins only after the browser recognition start event. Cancelling while awaiting microphone start invalidates late callbacks. Hero entrance and stage transitions are restrained and respect reduced-motion preferences.
+
+The latest coach message is scrolled into view after the completion layout settles. This fixes a case where the earlier confirmation could remain visible instead of the final feedback. The mobile search icon has an explicit accessible name, and headline line breaks stay intentional at intermediate widths.
+
+Checks covered a successful alias transfer, a loops transfer with correct output but incorrect reasoning, the reverse-viva comparison, mobile completion layout and microphone startup/cancellation with injected events. The additional controller test brings the automated suite to 39. These are functional and visual checks, not new real-student or speech-accuracy evidence.

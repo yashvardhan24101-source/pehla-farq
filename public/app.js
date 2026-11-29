@@ -18,6 +18,7 @@ let step = 0;
 let lastTrace;
 let readAloud = false;
 let pendingTurn;
+let presentedPhase;
 const storageKey = 'pehla-farq-session-v1';
 let catalog = [];
 let studentHub;
@@ -108,15 +109,18 @@ function storeCredentials(value) {
   try {localStorage.setItem(storageKey, JSON.stringify(value));} catch {}
 }
 
-function setBusy(value) {
+function setBusy(value, message='Saving your turn…') {
   busy = value;
+  $('.workspace').setAttribute('aria-busy',String(value));
+  $('#save-status').classList.toggle('is-saving',value);
+  $('#submit').innerHTML=value?'Please wait…':'Send <span>↗</span>';
   $('#submit').disabled = value;
   $('#mic').disabled = value;
   $('#restart').disabled = value;
   $('#quick-actions').querySelectorAll('button').forEach(button => button.disabled = value);
   $('#lesson-grid').querySelectorAll('button').forEach(button => button.disabled = value);
   $('#surprise').disabled = value;
-  $('#save-status').textContent = value ? 'Saving your turn…' : savedStatus;
+  $('#save-status').textContent = value ? message : savedStatus;
 }
 
 function codeView() {
@@ -194,7 +198,8 @@ function renderSummary() {
   $('#summary').hidden = !summary;
   if (!summary) return;
   const after = summary.after || {};
-  $('#summary').innerHTML = `<span class="completion-stamp">EXPERIMENT COMPLETE</span><h3>You put your idea to the test.</h3><p>${summary.transferCorrect ? 'Your fresh prediction and explanation matched the verified result.' : 'Use the replay to explore the fresh example, then revisit this idea.'}</p><dl><dt>Your first explanation</dt><dd>${escapeHTML(session.initialClaim?.quote || '')}</dd><dt>The fresh example</dt><dd>${after.outputCorrect ? 'Correct values' : 'Review the values'} · ${after.reasonCorrect ? 'Reasoning matched' : 'Revisit the reasoning'}</dd><dt>A note for your next lab</dt><dd>${escapeHTML(summary.reviewNote || 'Use the replay to test your prediction.')}</dd></dl><button class="primary" id="copy-summary">Copy lesson record ↗</button><button class="outline" id="again">Revisit</button><button class="outline" id="next-lesson">Next mystery ↗</button><p id="copy-status" role="status"></p>`;
+  $('#summary').dataset.outcome=summary.transferCorrect?'explained':'revisit';
+  $('#summary').innerHTML = `<div class="discovery-heading"><span class="discovery-mark" aria-hidden="true">${summary.transferCorrect?'✳':'↺'}</span><div><span class="completion-stamp">EXPERIMENT COMPLETE</span><span class="discovery-subtitle">${escapeHTML(session.language || 'Python')} · YOUR THINKING RECORD</span></div></div><h3>You put your idea to the test.</h3><p>${summary.transferCorrect ? 'Your fresh prediction and explanation matched the verified result.' : 'Use the replay to explore the fresh example, then revisit this idea.'}</p><div class="reasoning-pair"><blockquote><span>01 / YOUR FIRST EXPLANATION</span><p>“${escapeHTML(session.initialClaim?.quote || '')}”</p></blockquote><span class="reasoning-bridge" aria-hidden="true">↓</span><blockquote><span>02 / YOUR FRESH EXPLANATION</span><p>“${escapeHTML(session.transferClaim?.quote || '')}”</p></blockquote></div><div class="lab-takeaway"><span>TAKE THIS TO YOUR NEXT LAB</span><p>${escapeHTML(summary.reviewNote || 'Use the replay to test your prediction.')}</p></div><div class="discovery-actions"><button class="primary" id="copy-summary">Copy lesson record ↗</button><button class="outline" id="again">Revisit</button><button class="outline" id="next-lesson">Next mystery ↗</button></div><p id="copy-status" role="status"></p>`;
   $('#copy-summary').onclick = copySummary;
   $('#again').onclick = () => newSession(selectedLesson);
   $('#next-lesson').onclick = () => newSession(nextLesson());
@@ -259,7 +264,6 @@ function render() {
   $('#lesson-name').textContent = `${session.title || 'The cart experiment'}${phase === 2 ? ' · fresh challenge' : ''}`;
   const messages = session.history.slice(-6);
   $('#conversation').innerHTML = messages.map(message => `<div class="message ${message.role === 'learner' ? 'learner' : ''}">${message.role === 'learner' ? '<span class="message-label">Your words</span>' : ''}${escapeHTML(message.role === 'coach' ? localize(message.text) : message.text)}</div>`).join('');
-  $('#conversation').scrollTop = $('#conversation').scrollHeight;
   const showClaim = /confirm/.test(session.stage);
   $('#claim').hidden = !showClaim;
   if (showClaim) $('#claim').innerHTML = `<span class="claim-label">YOUR MODEL, BEFORE WE RUN</span><strong>${escapeHTML(session.claim?.count ?? session.claim?.values?.join(', ') ?? session.claim?.value ?? 'Your prediction')}</strong><span>${escapeHTML(session.claim?.quote || '')}</span><small>Confirm it, or tell me what to change.</small>`;
@@ -282,6 +286,33 @@ function render() {
   $('#evidence-note').hidden = !session.trace?.evidence;
   renderCatalog();
   updateClock();
+  renderLabGuidance();
+  const renderedVersion=`${session.id}:${session.version}`;
+  requestAnimationFrame(()=>{
+    if(renderedVersion===`${session.id}:${session.version}`)$('#conversation').scrollTo({top:$('#conversation').scrollHeight,behavior:'instant'});
+  });
+}
+
+function renderLabGuidance() {
+  const steps={
+    predict:['01 / PREDICT','Read the code. Make it your prediction.','Explain the result you expect, and why. The trace stays hidden until you confirm.'],
+    confirm:['01 / CONFIRM','Check the interpretation.','Confirm what the coach understood, or correct it before seeing the evidence.'],
+    replay:['02 / EXPLORE','Find your first difference.','Inspect the checkpoint, then ask for the code change to test your explanation.'],
+    compare:['02 / COMPARE','One change. Two executions.','Follow the original and changed programs. When ready, try the fresh case.'],
+    transfer:['03 / TRY AGAIN','A fresh case. Your explanation.','Predict before the trace appears. Explain which rule carries into this example.'],
+    confirm_transfer:['03 / CONFIRM','Check your fresh explanation.','Confirm the interpretation or correct it. Result and reasoning are checked separately.'],
+    complete:['03 / REFLECT','Your thinking, side by side.','Keep the discovery, or revisit the part that needs another look.']
+  };
+  const [tag,title,copy]=steps[session.stage]||steps.predict;
+  const reverseComparison=session.kind==='reverse-viva'&&session.stage==='compare';
+  $('#lab-phase').textContent=tag;$('#lab-brief-title').textContent=reverseComparison?'Two edits. Two executions.':title;$('#lab-brief-copy').textContent=reverseComparison?'Inspect both highlighted changes: the binding and the array operation. Then try the fresh case.':copy;
+  $('#lab-brief').dataset.phase=/transfer|complete/.test(session.stage)?'fresh':/replay|compare/.test(session.stage)?'explore':'predict';
+  const key=`${session.id}:${session.stage}`;
+  if(presentedPhase && presentedPhase!==key && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    $('.coach-side').getAnimations?.().forEach(animation=>animation.cancel());
+    $('.coach-side').animate?.([{opacity:.65,translate:'0 4px'},{opacity:1,translate:'0 0'}],{duration:190,easing:'ease-out'});
+  }
+  presentedPhase=key;
 }
 
 async function submitTurn(text, {fromViva=false}={}) {
@@ -328,7 +359,7 @@ async function newSession(lessonId = selectedLesson, focus = true) {
   stopRecording(true);
   studentHub?.stopVoice();
   if ('speechSynthesis' in window) speechSynthesis.cancel();
-  setBusy(true);
+  setBusy(true,'Opening your experiment…');
   try {
     session = await api('/api/sessions', {method:'POST',body:{lessonId},auth:false});
     storeCredentials({id:session.id,token:session.token});
@@ -466,7 +497,7 @@ answer.addEventListener('keydown',event => {
 window.addEventListener('pagehide',() => {voiceViva?.stop();stopRecording(true); if ('speechSynthesis' in window) speechSynthesis.cancel();});
 
 async function initialize() {
-  setBusy(true);
+  setBusy(true,'Connecting to your lab…');
   await refreshCatalog();
   try {
     const stored = localStorage.getItem(storageKey);

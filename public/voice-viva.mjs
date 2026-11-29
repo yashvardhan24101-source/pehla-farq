@@ -41,7 +41,8 @@ export function createVoiceViva({recognize,speak,cancelSpeech,submit,transcript,
     clean();const token=generation;finalText='';interim='';
     try {mic=recognize();}catch{return pause('Browser microphone unavailable. Use Wispr Flow or type your answer.');}
     const instance=mic;instance.lang=language();instance.continuous=true;instance.interimResults=true;
-    update('listening','Listening. Finish your thought; a short pause sends your words. Say “pause viva” to pause.');
+    update('starting','Opening microphone. Allow access in your browser, or pause and use text.');
+    instance.onstart=()=>{if(token===generation)update('listening','Listening. Finish your thought; a short pause sends your words. Say “pause viva” to pause.');};
     instance.onresult=e=>{
       if(token!==generation)return;clearTimer(timer);finalText='';interim='';
       for(const result of e.results) {if(result.isFinal)finalText+=result[0].transcript+' ';else interim+=result[0].transcript+' ';}

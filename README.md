@@ -14,7 +14,7 @@ Test recording is optional and local. Exports contain self-declared provenance, 
 
 The opening screen introduces the prediction / evidence / fresh-case loop. Use **Find a lesson or tool**, or Ctrl/Command+K, to search all experiments and study sections. Arrow keys and Enter select results; Escape closes search. A section jump keeps your unfinished answer. Choosing a new experiment starts a fresh attempt.
 
-**Focus on this lab** keeps the code, coach and Voice Viva available while hiding the surrounding desk. Exit with the same button or Escape. Section navigation reflects your current position. Mobile layouts use larger form text and narrow screens use single-column experiment cards. See the [UI research and decisions](docs/UI-RESEARCH.md).
+**Focus on this lab** keeps the code, coach and Voice Viva available while hiding the surrounding desk. Exit with the same button or Escape. A lesson cue follows the current stage, and the completion record compares your first and fresh explanations using their actual submitted words. Section navigation reflects your current position. Mobile layouts use larger form text and narrow screens use single-column experiment cards. See the [UI research and decisions](docs/UI-RESEARCH.md).
 
 ## A desk for the week
 

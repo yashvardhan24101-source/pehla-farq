@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import {createVoiceViva} from '../public/voice-viva.mjs';
 import {createPilotEvidence} from '../public/pilot-evidence.mjs';
 
-function harness(submit=async()=>({ok:true,prompt:'Confirm what I heard.',stage:'confirm'})) {
+function harness(submit=async()=>({ok:true,prompt:'Confirm what I heard.',stage:'confirm'}),startImmediately=true) {
   let clock=0,seq=0;const timers=new Map(),mics=[],spoken=[],states=[],texts=[],events=[];
   const controller=createVoiceViva({
-    recognize:()=>{const mic={start(){},abort(){this.aborted=true;}};mics.push(mic);return mic;},
+    recognize:()=>{const mic={start(){if(startImmediately)this.onstart?.();},abort(){this.aborted=true;}};mics.push(mic);return mic;},
     speak:(text,done,fail)=>spoken.push({text,done,fail}),cancelSpeech:()=>{},submit,
     transcript:text=>texts.push(text),status:(state,message)=>states.push({state,message}),event:e=>events.push(e),
     setTimer:(fn,delay)=>{const id=++seq;timers.set(id,{fn,at:clock+delay});return id;},clearTimer:id=>timers.delete(id),now:()=>clock
@@ -21,6 +21,11 @@ test('voice listens after speech, submits final text once, reads confirmation, t
   const staleEnd=h.mics[0].onend;h.result('ek because copy');h.advance(2199);assert.equal(submitted.length,0);h.advance(1);
   staleEnd();await new Promise(setImmediate);assert.deepEqual(submitted,['ek because copy']);assert.equal(h.spoken.at(-1).text,'Confirm this?');
   h.spoken.at(-1).done();assert.equal(h.mics.length,2);
+});
+test('opening microphone is distinct from actual listening; late start cannot revive a paused viva',()=>{
+  const h=harness(undefined,false);h.controller.start('Question');h.spoken[0].done();assert.equal(h.controller.getState(),'starting');
+  const lateStart=h.mics[0].onstart;h.controller.pause();lateStart();assert.equal(h.controller.getState(),'paused');
+  h.controller.resume();h.spoken.at(-1).done();assert.equal(h.controller.getState(),'starting');h.mics.at(-1).onstart();assert.equal(h.controller.getState(),'listening');
 });
 test('pause invalidates speech, recognition and timer callbacks',()=>{
   const h=harness();h.controller.start('Question');const oldSpeech=h.spoken[0].done;h.controller.pause();oldSpeech();assert.equal(h.mics.length,0);
