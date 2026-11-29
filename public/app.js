@@ -1,6 +1,8 @@
 import {diagnosisFor,replayCommand,relatedLessons} from './learning-evidence.mjs';
 import {initStudentHub} from './student-hub.mjs';
 import {initDoubtClinic} from './doubt-clinic.mjs';
+import {createVoiceViva} from './voice-viva.mjs';
+import {createPilotEvidence} from './pilot-evidence.mjs';
 const $ = selector => document.querySelector(selector);
 const form = $('#answer-form');
 const answer = $('#answer');
@@ -19,6 +21,9 @@ const storageKey = 'pehla-farq-session-v1';
 let catalog = [];
 let studentHub;
 let doubtClinic;
+let voiceViva;
+let pilotSessionId;
+const pilot=createPilotEvidence({storage:{getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value),removeItem:key=>localStorage.removeItem(key)}});
 let catalogRequest;
 let catalogUpdated = 0;
 let selectedLesson = 'alias';
@@ -70,6 +75,7 @@ function voiceStatus(text, error = false) {
 }
 
 function speak(text) {
+  if(voiceViva?.isActive())voiceViva.pause('Voice Viva paused for manual spoken prompts.');
   if (!readAloud || !('speechSynthesis' in window)) return;
   studentHub?.stopVoice();
   stopRecording(true);
@@ -277,12 +283,13 @@ function render() {
   updateClock();
 }
 
-async function submitTurn(text) {
-  if (busy || !session || !text.trim()) return;
+async function submitTurn(text, {fromViva=false}={}) {
+  if (busy || !session || !text.trim()) return {ok:false};
+  if(!fromViva && voiceViva?.isActive())voiceViva.pause('Voice Viva paused for your edited answer. Resume for the next spoken question.');
   stopRecording(true);
   studentHub?.stopVoice();
   const navigation = replayCommand(text);
-  if (navigation && moveReplay(navigation)) {answer.value = ''; return;}
+  if (navigation && moveReplay(navigation)) {answer.value = ''; return {ok:true,prompt:`${$('#voice-status').textContent} ${session.prompt}`,stage:session.stage};}
   setBusy(true);
   const trimmed = text.trim();
   // Keep this key on retry, so an uncertain network response cannot add two turns.
@@ -298,7 +305,9 @@ async function submitTurn(text) {
     answer.value = '';
     render();
     resetVoiceHint();
-    speak(session.prompt);
+    if(session.summary && pilotSessionId===session.id)pilot.finish(session.summary);
+    if(!fromViva)speak(session.prompt);
+    return {ok:true,prompt:session.prompt,complete:session.stage==='complete',stage:session.stage};
   } catch (error) {
     if (error.status === 409) {
       try {session = await api(`/api/sessions/${credentials.id}`); render(); pendingTurn = null;} catch {}
@@ -307,11 +316,14 @@ async function submitTurn(text) {
       voiceStatus(`Couldn’t save your answer. Your text is still here. ${error.status ? error.message : 'Check the connection and try again.'}`,true);
     }
     savedStatus = 'Connection interrupted · your answer is kept';
+    return {ok:false};
   } finally {setBusy(false);}
 }
 
 async function newSession(lessonId = selectedLesson, focus = true) {
-  if (busy) return;
+  if (busy) return false;
+  voiceViva?.stop();
+  pilotSessionId=null;
   stopRecording(true);
   studentHub?.stopVoice();
   if ('speechSynthesis' in window) speechSynthesis.cancel();
@@ -324,9 +336,11 @@ async function newSession(lessonId = selectedLesson, focus = true) {
     render();
     if (focus) $('.workspace-heading').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',block:'start'});
     resetVoiceHint();
+    return true;
   } catch {
     savedStatus = 'Connection interrupted';
     voiceStatus('The lesson server is unavailable. Press Restart lesson to retry.',true);
+    return false;
   } finally {setBusy(false);}
 }
 
@@ -340,6 +354,7 @@ function stopRecording(cancel) {
 }
 
 function startRecording() {
+  if(voiceViva?.isActive())voiceViva.pause('Voice Viva paused for manual dictation.');
   studentHub?.stopVoice();
   if (inputMode === 'flow') {
     answer.focus();
@@ -417,7 +432,7 @@ async function copySummary() {
 form.onsubmit = event => {event.preventDefault(); submitTurn(answer.value);};
 $('#mic').onclick = startRecording;
 $('#restart').onclick = () => newSession(selectedLesson);
-$('#language').onchange = () => {stopRecording(true); if (session) render();};
+$('#language').onchange = () => {voiceViva?.pause('Language changed. Resume to hear the current question.');stopRecording(true); if (session) render();};
 $('#sound').onclick = () => {
   readAloud = !readAloud;
   $('#sound').setAttribute('aria-pressed',String(readAloud));
@@ -447,7 +462,7 @@ $('#start-demo').onclick = () => {$('#demo-dialog').close();selectedLanguage = '
 answer.addEventListener('keydown',event => {
   if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {event.preventDefault();submitTurn(answer.value);}
 });
-window.addEventListener('pagehide',() => {stopRecording(true); if ('speechSynthesis' in window) speechSynthesis.cancel();});
+window.addEventListener('pagehide',() => {voiceViva?.stop();stopRecording(true); if ('speechSynthesis' in window) speechSynthesis.cancel();});
 
 async function initialize() {
   setBusy(true);
@@ -491,6 +506,7 @@ async function refreshCatalog() {
 
 $('#refresh-catalog').onclick = refreshCatalog;
 document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='hidden' && voiceViva?.isActive())voiceViva.pause('Voice Viva paused while this tab is in the background.');
   if (document.visibilityState === 'visible' && Date.now()-catalogUpdated > 30000) refreshCatalog();
 });
 
@@ -517,7 +533,7 @@ function rememberCompletion() {
   if (journal.some(item => item.id === session.id)) return;
   journal.push({id:session.id,lessonId:session.lessonId || 'alias',title:session.title || 'Cart backup',at:new Date().toISOString(),initialClaim:session.initialClaim,transferClaim:session.transferClaim,summary:session.summary});
   journal=journal.slice(-100);
-  try {localStorage.setItem(journalKey,JSON.stringify(journal));} catch {}
+  try {localStorage.setItem(journalKey,JSON.stringify(journal));} catch {savedStatus='Lesson saved on server · local journal could not save';$('#save-status').textContent=savedStatus;}
 }
 
 function nextLesson() {
@@ -587,6 +603,7 @@ $('#language-filters').querySelectorAll('button').forEach(button => button.oncli
 $('#speech-input-modes').querySelectorAll('button').forEach(button => button.onclick = () => {
   stopRecording(true);
   inputMode = button.dataset.input;
+  voiceViva?.pause('Input mode changed. Continue here, or resume Voice Viva with the browser microphone.');
   $('#speech-input-modes').querySelectorAll('button').forEach(item => item.setAttribute('aria-pressed',String(item === button)));
   $('#flow-guide').hidden = inputMode !== 'flow';
   $('#voice-autosend').disabled = inputMode === 'flow';
@@ -594,6 +611,65 @@ $('#speech-input-modes').querySelectorAll('button').forEach(button => button.onc
   $('#mic-label').textContent = inputMode === 'flow' ? 'Focus for Flow dictation' : 'Speak your answer';
   answer.focus(); resetVoiceHint();
 });
-doubtClinic=initDoubtClinic({getCatalog:()=>catalog,stopDictation:()=>{stopRecording(true);studentHub?.stopVoice();}});
-studentHub=initStudentHub({getCatalog:()=>catalog,getJournal:()=>journal,startLesson:id=>{selectedLanguage='all';syncLanguageFilters();newSession(id);},prepareQuestion:note=>doubtClinic.fromNote(note),getQuestionDraft:()=>doubtClinic.draft(),beforeDictation:()=>{stopRecording(true);if('speechSynthesis' in window)speechSynthesis.cancel();}});
+voiceViva=createVoiceViva({
+  recognize:()=>{const Engine=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Engine)throw new Error('Unavailable');return new Engine();},
+  speak:(text,done,fail)=>{
+    if(!('speechSynthesis' in window))return fail();
+    const utterance=new SpeechSynthesisUtterance(localize(text));utterance.lang=$('#language').value==='hi'?'hi-IN':'en-IN';utterance.rate=.95;
+    utterance.onend=done;utterance.onerror=fail;speechSynthesis.speak(utterance);
+  },
+  cancelSpeech:()=>{if('speechSynthesis' in window)speechSynthesis.cancel();},
+  submit:text=>submitTurn(text,{fromViva:true}),transcript:text=>{answer.value=text;},
+  language:()=>$('#language').value==='hi'?'hi-IN':'en-IN',
+  event:item=>{if(pilotSessionId===session?.id)pilot.record(item);$('#pilot-export').disabled=!pilot.get();},
+  status:(state,message)=>{
+    $('#voice-viva').dataset.state=state;$('#viva-state').textContent=state;
+    $('#viva-status').textContent=message;$('#viva-pause').disabled=['off','paused','complete'].includes(state);
+    $('#viva-resume').hidden=state!=='paused';$('#viva-speak-now').hidden=state!=='speaking';
+    $('#viva-stop').disabled=['off','complete'].includes(state);
+  }
+});
+$('#voice-viva-open').onclick=()=>{
+  $('#viva-start-error').textContent='';$('#viva-start-title').textContent=`Start a spoken ${session?.title||'coding'} experiment.`;$('#viva-dialog').showModal();
+};
+$('#viva-close').onclick=()=>$('#viva-dialog').close();
+$('#viva-start').onclick=async()=>{
+  if(busy)return;
+  if(!(window.SpeechRecognition||window.webkitSpeechRecognition)||!('speechSynthesis' in window)){
+    $('#viva-start-error').textContent='This browser needs speech recognition and spoken prompts for Voice Viva. Try desktop Chrome, or close this dialog and use Wispr Flow / text in the lab.';return;
+  }
+  $('#viva-start').disabled=true;
+  const ok=await newSession(selectedLesson);
+  $('#viva-start').disabled=false;
+  if(!ok){$('#viva-start-error').textContent='Could not create a lesson. Check your connection and retry.';return;}
+  if($('#pilot-consent').checked){
+    pilotSessionId=session.id;
+    const saved=pilot.start($('#pilot-kind').value,{lessonId:selectedLesson,language:$('#language').value,noise:$('#pilot-noise').value});
+    $('#pilot-status').textContent=saved?'Local test record started. Export it after your attempt.':'Test record is in memory only; browser storage is unavailable. Export before closing.';
+  }else{pilot.clear();$('#pilot-status').textContent='Test recording is off. Submitted lesson text is still saved on the lesson server.';}
+  $('#viva-dialog').close();stopRecording(true);studentHub?.stopVoice();
+  inputMode='browser';$('#speech-input-modes [data-input="browser"]').setAttribute('aria-pressed','true');$('#speech-input-modes [data-input="flow"]').setAttribute('aria-pressed','false');$('#flow-guide').hidden=true;$('#voice-autosend').checked=false;$('#voice-autosend').disabled=false;$('#mic-label').textContent='Speak your answer';
+  voiceViva.start(session.prompt);
+};
+$('#viva-pause').onclick=()=>voiceViva.pause();
+$('#viva-stop').onclick=()=>voiceViva.stop();
+$('#viva-resume').onclick=()=>{
+  if(busy)return $('#viva-status').textContent='Wait for the current turn to finish saving.';
+  if(!session||session.stage==='complete')return voiceViva.stop();
+  if(inputMode==='flow')return $('#viva-status').textContent='Wispr Flow dictation is selected. Choose Browser microphone in the lab before resuming Voice Viva.';
+  if(answer.value.trim())return $('#viva-status').textContent='Your transcript is kept. Review it and press Send, or clear the answer box before resuming listening.';
+  stopRecording(true);studentHub?.stopVoice();voiceViva.resume(session.prompt);
+};
+$('#viva-speak-now').onclick=()=>voiceViva.speakNow();
+answer.addEventListener('input',()=>{if(voiceViva.isActive()){pilot.record({type:'transcript-edited',at:Date.now()});voiceViva.pause('Paused while you edit. Press Send to save your correction, then Resume.');}});
+$('#pilot-export').disabled=!pilot.get();
+$('#pilot-export').onclick=()=>{
+  const record=pilot.get();if(!record)return;
+  const url=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download=`pehla-farq-${record.kind}-${record.id}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  $('#pilot-status').textContent='Test record exported. It includes operational events and result checks, without audio or transcript text.';
+};
+$('#pilot-clear').onclick=()=>{pilotSessionId=null;pilot.clear();$('#pilot-export').disabled=true;$('#pilot-status').textContent='Local test record removed. This does not delete submitted lesson text from the server.';};
+const pauseOtherVoice=()=>{if(voiceViva.isActive())voiceViva.pause('Paused for another voice field.');stopRecording(true);if('speechSynthesis' in window)speechSynthesis.cancel();};
+doubtClinic=initDoubtClinic({getCatalog:()=>catalog,stopDictation:()=>{pauseOtherVoice();studentHub?.stopVoice();}});
+studentHub=initStudentHub({getCatalog:()=>catalog,getJournal:()=>journal,startLesson:id=>{selectedLanguage='all';syncLanguageFilters();newSession(id);},prepareQuestion:note=>doubtClinic.fromNote(note),getQuestionDraft:()=>doubtClinic.draft(),beforeDictation:pauseOtherVoice});
 initialize();

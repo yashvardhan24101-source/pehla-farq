@@ -1,0 +1,31 @@
+name: Verify tests and Docker
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Test on the production Node major
+        run: docker run --rm -v "$PWD:/src" -w /src node:24-bookworm-slim npm test
+      - name: Build and start the actual Compose service
+        run: docker compose up --build --detach --wait
+      - name: Verify APIs and persistent progress
+        run: |
+          docker run --rm --network host -v "$PWD:/src:ro" -v "$RUNNER_TEMP:/evidence" -w /src -e SMOKE_CHECKPOINT=/evidence/session.json node:24-bookworm-slim node tools/docker-smoke.mjs
+          docker compose restart
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:3000/api/health; then break; fi
+            sleep 1
+          done
+          docker run --rm --network host -v "$PWD:/src:ro" -v "$RUNNER_TEMP:/evidence" -w /src -e SMOKE_CHECKPOINT=/evidence/session.json node:24-bookworm-slim node tools/docker-smoke.mjs --after-restart
+      - name: Container logs
+        if: failure()
+        run: docker compose logs
+      - name: Clean up
+        if: always()
+        run: docker compose down --volumes

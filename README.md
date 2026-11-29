@@ -2,6 +2,14 @@
 
 A first-year programming lab companion for beginners who think aloud in English or Hinglish. Plan the next lab, keep a debugging notebook, and return to explanations worth revisiting. In the coding lab, choose Python, JavaScript, C++, or CSS, confirm a prediction, and inspect verified execution or browser geometry. A spoken code change lets you test your explanation before trying a fresh example.
 
+## Voice Viva and evidence
+
+**Start Voice Viva** opens an opt-in setup for a fresh attempt of the selected lesson. The coach speaks, then listens. A final transcript and 2.2-second pause submit a turn; the lesson engine still requires confirmation before feedback. The floating controls stay available beside the code. Pause, stop, repeat, skip speech, or edit the transcript. Permissions, recognition/network failures and background tabs pause the conversation without a retry loop. Browser recognition and TTS are required; installed Wispr Flow dictation and typed input remain available separately.
+
+Test recording is optional and local. Exports contain self-declared provenance, operational events and separate output/reason checks, without names, audio, transcript text or credentials. Submitted lesson text still persists on the lesson server. See the [test kit](docs/PILOT-KIT.md), [simulated student review](docs/SIMULATED-STUDENT-REVIEW.md), and [submission / genuine Flow recording plan](docs/SUBMISSION.md). Five agent scenarios are simulated text walkthroughs, not real students or speech accuracy evidence. No recruited student trial has been conducted.
+
+[GitHub Actions](https://github.com/yashvardhan24101-source/pehla-farq/actions) runs the test suite on Node 24, builds and starts the actual Compose image, and verifies saved SQLite progress across a container restart. Check the run for the exact submitted commit before claiming a pass.
+
 ## A desk for the week
 
 The longer home page links seven sections: My desk, Coding lab, My week, Recall & revise, Debug notebook, Doubt Clinic, and Study kit. Add your own course label and actual deadlines instead of relying on a university-specific timetable.
@@ -65,7 +73,7 @@ Open [localhost:3000](http://localhost:3000/). The default database is `data/ses
 | The overflowing card · CSS | Padding and borders affect the outside width | “Switch to border-box” |
 | Teach the coach · JavaScript | Const fixes a binding without freezing array contents | “Try reassignment with let” |
 
-**Guided lab** lets you work at your own pace. **Viva practice** displays a 60-second countdown during the prediction and fresh challenge. When the clock runs out, you can keep thinking. Elapsed time does not affect the result.
+**Guided lab** lets you work at your own pace. **Timed thinking** displays a 60-second countdown during the prediction and fresh challenge. When the clock runs out, you can keep thinking. Elapsed time does not affect the result.
 
 ### Try Cart backup
 

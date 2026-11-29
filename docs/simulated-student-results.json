@@ -1,0 +1,679 @@
+{
+  "product": "Pehla Farq",
+  "provenance": "simulated-agent-text",
+  "generatedAt": "2026-11-29T09:18:37.971Z",
+  "method": "Five scripted fictional student personas. Text inputs applied directly to the deterministic createLesson/applyTurn engine. No browser, microphone, speech provider, human participant, independent learning test, or real usability timings involved.",
+  "humanParticipants": 0,
+  "audioSamples": 0,
+  "claimsNotSupported": [
+    "real student validation",
+    "speech accuracy",
+    "accent or noise robustness",
+    "learning gains",
+    "completion rate in the intended population",
+    "hackathon rank"
+  ],
+  "results": [
+    {
+      "id": "sim-01",
+      "persona": "First-year student who prefers Hinglish and corrects an initial interpretation",
+      "lessonId": "alias",
+      "intent": "Correct an initial prediction before execution, then attempt a fresh case",
+      "initialPrompt": "After backup.append(2), how many items are in cart, and why? Hindi, English ya Hinglish mein batao.",
+      "observations": [
+        {
+          "input": "Do nahi, ek, kyunki backup ek alag copy hai",
+          "stageBefore": "predict",
+          "stageAfter": "confirm",
+          "prompt": "I heard 1 in cart because assignment makes a separate copy. Sahi samjha? Say haan, or correct it.",
+          "claim": {
+            "count": 1,
+            "reason": "copy",
+            "confidence": null,
+            "quote": "Do nahi, ek, kyunki backup ek alag copy hai"
+          },
+          "traceAvailable": false,
+          "summary": null
+        },
+        {
+          "input": "nahi",
+          "stageBefore": "confirm",
+          "stageAfter": "predict",
+          "prompt": "Tell me the corrected count and why.",
+          "claim": null,
+          "traceAvailable": false,
+          "summary": null
+        },
+        {
+          "input": "Do kyunki dono ek hi list ko point kar rahe hain",
+          "stageBefore": "predict",
+          "stageAfter": "confirm",
+          "prompt": "I heard 2 in cart because both names refer to the same list. Sahi samjha? Say haan, or correct it.",
+          "claim": {
+            "count": 2,
+            "reason": "alias",
+            "confidence": null,
+            "quote": "Do kyunki dono ek hi list ko point kar rahe hain"
+          },
+          "traceAvailable": false,
+          "summary": null
+        },
+        {
+          "input": "haan",
+          "stageBefore": "confirm",
+          "stageAfter": "replay",
+          "prompt": "Your explanation matches Python. Line 3 appends to the list that both names refer to. After the append on line 3, cart has 2 items. Say “make it a copy” to change line 2 and compare.",
+          "claim": {
+            "count": 2,
+            "reason": "alias",
+            "confidence": null,
+            "quote": "Do kyunki dono ek hi list ko point kar rahe hain"
+          },
+          "traceAvailable": true,
+          "summary": null
+        },
+        {
+          "input": "make it a copy",
+          "stageBefore": "replay",
+          "stageAfter": "compare",
+          "prompt": "Line 2 now gives backup its own list. After append, cart has one item, backup has two. Say “next” to try a fresh problem.",
+          "claim": {
+            "count": 2,
+            "reason": "alias",
+            "confidence": null,
+            "quote": "Do kyunki dono ek hi list ko point kar rahe hain"
+          },
+          "traceAvailable": true,
+          "summary": null
+        },
+        {
+          "input": "next",
+          "stageBefore": "compare",
+          "stageAfter": "transfer",
+          "prompt": "Fresh problem. What two values will print, and why? Predict both before we run it.",
+          "claim": null,
+          "traceAvailable": false,
+          "summary": null
+        },
+        {
+          "input": "8 then 9 because mutation affects the shared list and working is rebound to a new list",
+          "stageBefore": "transfer",
+          "stageAfter": "confirm_transfer",
+          "prompt": "I heard 8 then 9. Your words: “8 then 9 because mutation affects the shared list and working is rebound to a new list”. Confirm with haan, or correct your answer.",
+          "claim": {
+            "values": [
+              8,
+              9
+            ],
+            "shared": true,
+            "rebound": true,
+            "reasonProvided": true,
+            "confidence": null,
+            "quote": "8 then 9 because mutation affects the shared list and working is rebound to a new list"
+          },
+          "traceAvailable": false,
+          "summary": null
+        },
+        {
+          "input": "haan",
+          "stageBefore": "confirm_transfer",
+          "stageAfter": "complete",
+          "prompt": "Your prediction and explanation match the trace. Changing working[0] changes the shared list. Assigning [9] makes working refer to a new list. Scores keeps 8.",
+          "claim": {
+            "values": [
+              8,
+              9
+            ],
+            "shared": true,
+            "rebound": true,
+            "reasonProvided": true,
+            "confidence": null,
+            "quote": "8 then 9 because mutation affects the shared list and working is rebound to a new list"
+          },
+          "traceAvailable": true,
+          "summary": {
+            "before": {
+              "outputCorrect": true,
+              "reasonCorrect": true
+            },
+            "after": {
+              "outputCorrect": true,
+              "reasonCorrect": true
+            },
+            "initialCorrect": true,
+            "transferCorrect": true,
+            "reasonCorrect": true,
+            "misconception": null,
+            "reviewNote": "Use the identity of the list to explain which names can observe a mutation.",
+            "reflection": "If two names show equal values, how could you tell whether they refer to the same list?"
+          }
+        }
+      ],
+      "finalStage": "complete",
+      "finalSummary": {
+        "before": {
+          "outputCorrect": true,
+          "reasonCorrect": true
+        },
+        "after": {
+          "outputCorrect": true,
+          "reasonCorrect": true
+        },
+        "initialCorrect": true,
+        "transferCorrect": true,
+        "reasonCorrect": true,
+        "misconception": null,
+        "reviewNote": "Use the identity of the list to explain which names can observe a mutation.",
+        "reflection": "If two names show equal values, how could you tell whether they refer to the same list?"
+      }
+    },
+    {
+      "id": "sim-02",
+      "persona": "First-year student who expects a loop to remember earlier readings",
+      "lessonId": "loops",
+      "intent": "Expose a reset misconception and distinguish a correct number from the wrong reason",
+      "initialPrompt": "How many readings are in samples when the loop finishes? Tell me why.",
+      "observations": [
+        {
+          "input": "I think both readings will stay",
+          "stageBefore": "predict",
+          "stageAfter": "predict",
+          "prompt": "Say one number for your prediction, then tell me why.",
+          "claim": {
+            "count": null,
+            "reason": "unclear",
+            "confidence": null,
+            "quote": "I think both readings will stay"
+          },
+          "traceAvailable": false,
+          "summary": null
+        },
+        {
+          "input": "two because samples accumulate across iterations",
+          "stageBefore": "predict",
+          "stageAfter": "confirm",
+          "prompt": "You predict 2 because the accumulator carries the previous values. Sahi samjha? Say haan, or correct it.",
+          "claim": {
+            "count": 2,
+            "reason": "carry",
+            "confidence": null,
+            "quote": "two because samples accumulate across iterations"
+          },
+          "traceAvailable": false,
+          "summary": null
+        },
+        {
+          "input": "haan",
+          "stageBefore": "confirm",
+          "stageAfter": "replay",
+          "prompt": "At the second reset, the earlier reading disappears. Python prints [5]. Say “Move the reset outside the loop” to try the change.",
+          "claim": {
+            "count": 2,
+            "reason": "carry",
+            "confidence": null,
+            "quote": "two because samples accumulate across iterations"
+          },
+          "traceAvailable": true,
+          "summary": null
+        },
+        {
+          "input": "move the reset outside the loop",
+          "stageBefore": "replay",
+          "stageAfter": "compare",
+          "prompt": "Move the initialization above the loop. Both readings now survive. Original: [5]. Changed: [3, 5]. Say “next” to try a fresh problem.",
+          "claim": {
+            "count": 2,
+            "reason": "carry",
+            "confidence": null,
+            "quote": "two because samples accumulate across iterations"
+          },
+          "traceAvailable": true,
+          "summary": null
+        },
+        {
+          "input": "next",
+          "stageBefore": "compare",
+          "stageAfter": "transfer",
+          "prompt": "What final total does this fresh loop print, and why?",
+          "claim": null,
+          "traceAvailable": false,
+          "summary": null
+        },
+        {
+          "input": "seven because the total carries the previous values",
+          "stageBefore": "transfer",
+          "stageAfter": "confirm_transfer",
+          "prompt": "You predict 7 because the accumulator carries the previous values. Sahi samjha? Say haan, or correct it.",
+          "claim": {
+            "count": 7,
+            "reason": "carry",
+            "confidence": null,
+            "quote": "seven because the total carries the previous values"
+          },
+          "traceAvailable": false,
+          "summary": null
+        },
+        {
+          "input": "haan",
+          "stageBefore": "confirm_transfer",
+          "stageAfter": "complete",
+          "prompt": "Python prints 7. Track the accumulator immediately before and after its initialization on each iteration.",
+          "claim": {
+            "count": 7,
+            "reason": "carry",
+            "confidence": null,
+            "quote": "seven because the total carries the previous values"
+          },
+          "traceAvailable": true,
+          "summary": {
+            "before": {
+              "outputCorrect": false,
+              "reasonCorrect": false
+            },
+            "after": {
+              "outputCorrect": true,
+              "reasonCorrect": false
+            },
+            "initialCorrect": false,
+            "transferCorrect": false,
+            "reasonCorrect": false,
+            "misconception": "the accumulator carries the previous values",
+            "reviewNote": "Track the accumulator immediately before and after its initialization on each iteration.",
+            "reflection": "Which line would you move if the next reading should build on the previous one?"
+          }
+        }
+      ],
+      "finalStage": "complete",
+      "finalSummary": {
+        "before": {
+          "outputCorrect": false,
+          "reasonCorrect": false
+        },
+        "after": {
+          "outputCorrect": true,
+          "reasonCorrect": false
+        },
+        "initialCorrect": false,
+        "transferCorrect": false,
+        "reasonCorrect": false,
+        "misconception": "the accumulator carries the previous values",
+        "reviewNote": "Track the accumulator immediately before and after its initialization on each iteration.",
+        "reflection": "Which line would you move if the next reading should build on the previous one?"
+      }
+    },
+    {
+      "id": "sim-03",
+      "persona": "First-year student bringing a Python reference assumption into C++",
+      "lessonId": "cpp-values",
+      "intent": "Compare vector copy and reference, then reason about a value parameter",
+      "initialPrompt": "After push_back, what size does cart print, and why?",
+      "observations": [
+        {
+          "input": "two because backup is a reference",
+          "stageBefore": "predict",
+          "stageAfter": "confirm",
+          "prompt": "You predict 2 because the declaration refers to the same vector. Sahi samjha? Say haan, or correct it.",
+          "claim": {
+            "count": 2,
+            "reason": "reference",
+            "confidence": null,
+            "quote": "two because backup is a reference"
+          },
+          "traceAvailable": false,
+          "summary": null
+        },
+        {
+          "input": "haan",
+          "stageBefore": "confirm",
+          "stageAfter": "replay",
+          "prompt": "This declaration constructs a second vector. The push_back changes the backup vector. C++ prints 1. Say “Bind a reference” to try the change.",
+          "claim": {
+            "count": 2,
+            "reason": "reference",
+            "confidence": null,
+            "quote": "two because backup is a reference"
+          },
+          "traceAvailable": true,
+          "summary": null
+        },
+        {
+          "input": "bind a reference",
+          "stageBefore": "replay",
+          "stageAfter": "compare",
+          "prompt": "Adding & binds backup to cart. The push_back is now visible through either name. Original: 1. Changed: 2. Say “next” to try a fresh problem.",
+          "claim": {
+            "count": 2,
+            "reason": "reference",
+            "confidence": null,
+            "quote": "two because backup is a reference"
+          },
+          "traceAvailable": true,
+          "summary": null
+        },
+        {
+          "input": "next",
+          "stageBefore": "compare",
+          "stageAfter": "transfer",
+          "prompt": "After add(scores), what size does the caller print, and why?",
+          "claim": null,
+          "traceAvailable": false,
+          "summary": null
+        },
+        {
+          "input": "two because the parameter is passed by value",
+          "stageBefore": "transfer",
+          "stageAfter": "confirm_transfer",
+          "prompt": "You predict 2 because the function parameter receives its own vector by value. Sahi samjha? Say haan, or correct it.",
+          "claim": {
+            "count": 2,
+            "reason": "parameter_copy",
+            "confidence": null,
+            "quote": "two because the parameter is passed by value"
+          },
+          "traceAvailable": false,
+          "summary": null
+        },
+        {
+          "input": "haan",
+          "stageBefore": "confirm_transfer",
+          "stageAfter": "complete",
+          "prompt": "C++ prints 2. Read the declared type at the binding or function boundary. A vector value owns its elements, while a reference names an existing vector.",
+          "claim": {
+            "count": 2,
+            "reason": "parameter_copy",
+            "confidence": null,
+            "quote": "two because the parameter is passed by value"
+          },
+          "traceAvailable": true,
+          "summary": {
+            "before": {
+              "outputCorrect": false,
+              "reasonCorrect": false
+            },
+            "after": {
+              "outputCorrect": true,
+              "reasonCorrect": true
+            },
+            "initialCorrect": false,
+            "transferCorrect": true,
+            "reasonCorrect": true,
+            "misconception": "the declaration refers to the same vector",
+            "reviewNote": "Read the declared type at the binding or function boundary. A vector value owns its elements, while a reference names an existing vector.",
+            "reflection": "Which single change to the function parameter would let it change the caller’s vector?"
+          }
+        }
+      ],
+      "finalStage": "complete",
+      "finalSummary": {
+        "before": {
+          "outputCorrect": false,
+          "reasonCorrect": false
+        },
+        "after": {
+          "outputCorrect": true,
+          "reasonCorrect": true
+        },
+        "initialCorrect": false,
+        "transferCorrect": true,
+        "reasonCorrect": true,
+        "misconception": "the declaration refers to the same vector",
+        "reviewNote": "Read the declared type at the binding or function boundary. A vector value owns its elements, while a reference names an existing vector.",
+        "reflection": "Which single change to the function parameter would let it change the caller’s vector?"
+      }
+    },
+    {
+      "id": "sim-04",
+      "persona": "First-year student who is learning web layout for a club project",
+      "lessonId": "css-box",
+      "intent": "Reconsider a width-only prediction and reason about a new border-box card",
+      "initialPrompt": "How wide is the outside of this card in pixels, and why?",
+      "observations": [
+        {
+          "input": "200 because the width already includes padding and border",
+          "stageBefore": "predict",
+          "stageAfter": "confirm",
+          "prompt": "You predict 200 because the declared width includes padding and borders. Sahi samjha? Say haan, or correct it.",
+          "claim": {
+            "count": 200,
+            "reason": "border",
+            "confidence": null,
+            "quote": "200 because the width already includes padding and border"
+          },
+          "traceAvailable": false,
+          "summary": null
+        },
+        {
+          "input": "haan",
+          "stageBefore": "confirm",
+          "stageAfter": "replay",
+          "prompt": "The width sets the content area. The measured border box also contains padding and borders on both sides. The box model gives an outer width of 260 px. The live preview also shows your browser's measurement, which may round borders to device pixels. Say “Switch to border-box” to try the change.",
+          "claim": {
+            "count": 200,
+            "reason": "border",
+            "confidence": null,
+            "quote": "200 because the width already includes padding and border"
+          },
+          "traceAvailable": true,
+          "summary": null
+        },
+        {
+          "input": "switch to border box",
+          "stageBefore": "replay",
+          "stageAfter": "compare",
+          "prompt": "Border-box puts both borders and both padding areas inside the declared width. Original: 260. Changed: 200. Say “next” to try a fresh problem.",
+          "claim": {
+            "count": 200,
+            "reason": "border",
+            "confidence": null,
+            "quote": "200 because the width already includes padding and border"
+          },
+          "traceAvailable": true,
+          "summary": null
+        },
+        {
+          "input": "next",
+          "stageBefore": "compare",
+          "stageAfter": "transfer",
+          "prompt": "With these new values, how wide is the outside of the card, and why?",
+          "claim": null,
+          "traceAvailable": false,
+          "summary": null
+        },
+        {
+          "input": "160 because border box includes padding and border",
+          "stageBefore": "transfer",
+          "stageAfter": "confirm_transfer",
+          "prompt": "You predict 160 because the declared width includes padding and borders. Sahi samjha? Say haan, or correct it.",
+          "claim": {
+            "count": 160,
+            "reason": "border",
+            "confidence": null,
+            "quote": "160 because border box includes padding and border"
+          },
+          "traceAvailable": false,
+          "summary": null
+        },
+        {
+          "input": "haan",
+          "stageBefore": "confirm_transfer",
+          "stageAfter": "complete",
+          "prompt": "The box model gives an outer width of 160 px. The live preview also shows your browser's measurement, which may round borders to device pixels. Read box-sizing before adding dimensions. Measure the border box across both sides.",
+          "claim": {
+            "count": 160,
+            "reason": "border",
+            "confidence": null,
+            "quote": "160 because border box includes padding and border"
+          },
+          "traceAvailable": true,
+          "summary": {
+            "before": {
+              "outputCorrect": false,
+              "reasonCorrect": false
+            },
+            "after": {
+              "outputCorrect": true,
+              "reasonCorrect": true
+            },
+            "initialCorrect": false,
+            "transferCorrect": true,
+            "reasonCorrect": true,
+            "misconception": "the declared width includes padding and borders",
+            "reviewNote": "Read box-sizing before adding dimensions. Measure the border box across both sides.",
+            "reflection": "If padding grows while border-box width stays fixed, what happens to the content width?"
+          }
+        }
+      ],
+      "finalStage": "complete",
+      "finalSummary": {
+        "before": {
+          "outputCorrect": false,
+          "reasonCorrect": false
+        },
+        "after": {
+          "outputCorrect": true,
+          "reasonCorrect": true
+        },
+        "initialCorrect": false,
+        "transferCorrect": true,
+        "reasonCorrect": true,
+        "misconception": "the declared width includes padding and borders",
+        "reviewNote": "Read box-sizing before adding dimensions. Measure the border box across both sides.",
+        "reflection": "If padding grows while border-box width stays fixed, what happens to the content width?"
+      }
+    },
+    {
+      "id": "sim-05",
+      "persona": "First-year JavaScript learner who knows the word const but not mutation",
+      "lessonId": "teach-coach",
+      "intent": "Check that knowing only the binding rule does not satisfy a mutation explanation",
+      "initialPrompt": "Your turn to teach. The practice coach claims const freezes this array. What actually prints, and why? Explain the rule you would teach the coach.",
+      "observations": [
+        {
+          "input": "two because const prevents reassignment",
+          "stageBefore": "predict",
+          "stageAfter": "predict",
+          "prompt": "I heard 2. Why can push still change the array’s contents? Explain the difference between the variable binding and the existing array.",
+          "claim": {
+            "count": 2,
+            "reason": "unclear",
+            "confidence": null,
+            "quote": "two because const prevents reassignment"
+          },
+          "traceAvailable": false,
+          "summary": null
+        },
+        {
+          "input": "two because push changes the contents but the variable still points to the same array",
+          "stageBefore": "predict",
+          "stageAfter": "confirm",
+          "prompt": "You predict 2 because const fixes the binding but allows the existing array to mutate. Sahi samjha? Say haan, or correct it.",
+          "claim": {
+            "count": 2,
+            "reason": "mutable",
+            "confidence": null,
+            "quote": "two because push changes the contents but the variable still points to the same array"
+          },
+          "traceAvailable": false,
+          "summary": null
+        },
+        {
+          "input": "haan",
+          "stageBefore": "confirm",
+          "stageAfter": "replay",
+          "prompt": "The push on line 2 succeeds. queue still names the same array, now containing A and B. const did not freeze its contents. JavaScript prints 2. Say “Try reassignment with let” to try the change.",
+          "claim": {
+            "count": 2,
+            "reason": "mutable",
+            "confidence": null,
+            "quote": "two because push changes the contents but the variable still points to the same array"
+          },
+          "traceAvailable": true,
+          "summary": null
+        },
+        {
+          "input": "try reassignment with let",
+          "stageBefore": "replay",
+          "stageAfter": "compare",
+          "prompt": "With let, queue can be reassigned to a new array. The original pushes into one array; the changed program replaces it. Both lengths happen to be 2, but the objects and values differ. Original: 2. Changed: 2. Say “next” to try a fresh problem.",
+          "claim": {
+            "count": 2,
+            "reason": "mutable",
+            "confidence": null,
+            "quote": "two because push changes the contents but the variable still points to the same array"
+          },
+          "traceAvailable": true,
+          "summary": null
+        },
+        {
+          "input": "next",
+          "stageBefore": "compare",
+          "stageAfter": "transfer",
+          "prompt": "New case: the code tries to replace a const array and catches the error. What length prints in catch, and why?",
+          "claim": null,
+          "traceAvailable": false,
+          "summary": null
+        },
+        {
+          "input": "one because const prevents reassignment",
+          "stageBefore": "transfer",
+          "stageAfter": "confirm_transfer",
+          "prompt": "You predict 1 because const prevents reassignment, so the original array remains. Sahi samjha? Say haan, or correct it.",
+          "claim": {
+            "count": 1,
+            "reason": "fixed",
+            "confidence": null,
+            "quote": "one because const prevents reassignment"
+          },
+          "traceAvailable": false,
+          "summary": null
+        },
+        {
+          "input": "haan",
+          "stageBefore": "confirm_transfer",
+          "stageAfter": "complete",
+          "prompt": "JavaScript prints 1. Const protects a binding, not an array’s contents. Mutating the array and assigning a new array are different operations.",
+          "claim": {
+            "count": 1,
+            "reason": "fixed",
+            "confidence": null,
+            "quote": "one because const prevents reassignment"
+          },
+          "traceAvailable": true,
+          "summary": {
+            "before": {
+              "outputCorrect": true,
+              "reasonCorrect": true
+            },
+            "after": {
+              "outputCorrect": true,
+              "reasonCorrect": true
+            },
+            "initialCorrect": true,
+            "transferCorrect": true,
+            "reasonCorrect": true,
+            "misconception": null,
+            "reviewNote": "Const protects a binding, not an array’s contents. Mutating the array and assigning a new array are different operations.",
+            "reflection": "How could you prevent the array contents from being changed as well?"
+          }
+        }
+      ],
+      "finalStage": "complete",
+      "finalSummary": {
+        "before": {
+          "outputCorrect": true,
+          "reasonCorrect": true
+        },
+        "after": {
+          "outputCorrect": true,
+          "reasonCorrect": true
+        },
+        "initialCorrect": true,
+        "transferCorrect": true,
+        "reasonCorrect": true,
+        "misconception": null,
+        "reviewNote": "Const protects a binding, not an array’s contents. Mutating the array and assigning a new array are different operations.",
+        "reflection": "How could you prevent the array contents from being changed as well?"
+      }
+    }
+  ]
+}

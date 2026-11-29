@@ -1,0 +1,10 @@
+.git
+.env
+data
+dist
+node_modules
+worker
+docs
+tests
+*.sqlite*
+*.tar.gz

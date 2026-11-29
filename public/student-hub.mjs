@@ -129,7 +129,10 @@ export function initStudentHub({getCatalog,getJournal,startLesson,beforeDictatio
     button.dataset.label=button.textContent;
     button.onclick=()=>{
       const field=$('#'+button.dataset.dictate);
-      const say=message=>{if(field.closest('#clinic-form'))$('#clinic-status').textContent=message;else status(message);};
+      const say=message=>{
+        if(field.closest('#clinic-form'))$('#clinic-status').textContent=message;
+        else status(message,field.closest('#task-form')?'task':field.closest('#debug-form')?'debug':undefined);
+      };
       if(button.getAttribute('aria-pressed')==='true'){stopVoice();say('Recording stopped. Review the words before saving.');return;}
       stopVoice();beforeDictation?.();
       if(field.disabled){say('Enable this field before dictating into it.');return;}field.focus();
